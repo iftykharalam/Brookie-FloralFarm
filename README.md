@@ -16,6 +16,16 @@ How to use it: see the [Manual Book](Manual%20Book.md).
 - Sample data is generated in the browser and saved in `localStorage`; the only server part is the small AI proxy
 
 ## AI features (Gemini)
+**Models (Google Gemini API):**
+
+| Task | Model | Fallbacks if busy |
+|---|---|---|
+| Chat, morning briefing and snapshot cards in English | `gemini-3.5-flash-lite` | `gemini-3.1-flash-lite`, `gemini-2.5-flash-lite` |
+| Anything in Bangla, AI insights, payment reminders, lender summary | `gemini-3.5-flash` | `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` |
+| Reading photos of paper registers and receipts | `gemini-3.5-flash` | `gemini-3.5-flash-lite` |
+
+Bangla always uses `gemini-3.5-flash` because it writes clearly better Bangladeshi standard Bangla than the lite models. The models can be changed without code changes with the `AI_TEXT_MODELS`, `AI_SMART_MODELS` and `AI_VISION_MODELS` settings.
+
 - **Ask BloomTracker:** an assistant that answers questions from the farm's own records in English or Bangla, by text or voice, and fills in records (harvest, expense, day labour, order, payment, check in or out) for the user to review and save.
 - **Paper to records:** photograph a handwritten register, wage slip or receipt; the AI reads it into harvest, expense, labour and attendance records to tick and add.
 - **Morning briefing** on the dashboard, **AI insights** on reports (prices, waste, seasonal planning, buyer risk, costs), **payment reminders** for buyers (copy or WhatsApp), and a **lender summary** on the Decent Work (SDG 8.3) page for access to finance.
@@ -25,7 +35,7 @@ How it stays within the free usage limits:
 - Nothing calls the AI on its own: every call is a tap. Briefings and insights are cached for the day on the device.
 - Only a compact, role-filtered summary of the records is sent (staff and farmers never send money data), with short outputs and minimal "thinking".
 - Site-wide and per-visitor daily and per-minute caps, shown in the app as "AI uses left today", plus a shared answer cache.
-- Light model `gemini-3.5-flash-lite` for chat and briefings, `gemini-3.5-flash` for photos and longer write-ups, each with a fallback model when one is busy.
+- The light model handles most English requests; the stronger model is used only where it matters (Bangla, photos, longer write-ups).
 - AI never saves anything by itself: every suggested record opens the normal form or a tick list for the user to confirm.
 
 ## Self-hosted
