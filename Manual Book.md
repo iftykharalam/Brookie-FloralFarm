@@ -25,6 +25,7 @@ BloomTracker is a simple record book for flower farms. It keeps workers and wage
 15. [Decent Work (SDG 8.3)](#15-decent-work-sdg-83)
 16. [Activity log](#16-activity-log)
 17. [Settings: language, theme and data](#17-settings-language-theme-and-data)
+17A. [AI assistant (Gemini)](#17a-ai-assistant-gemini)
 18. [A typical day on the farm](#18-a-typical-day-on-the-farm)
 19. [Troubleshooting](#19-troubleshooting)
 20. [Glossary](#20-glossary)
@@ -351,6 +352,47 @@ Every change, with the time and the role that made it, for example *Checked in R
 
 ---
 
+## 17A. AI assistant (Gemini)
+
+BloomTracker has AI help built in. It reads only a short summary of your own records, and only what your role is allowed to see. **AI never saves anything by itself.** Every record it suggests opens for you to check first.
+
+### Ask BloomTracker
+
+Tap **Ask AI** (the sparkle button) at the top.
+
+- **Ask questions** in English or Bangla, for example *"Which buyers owe the most and are overdue?"* or *"আজ কে কে দেরিতে এসেছে?"*
+- **Tell it what to record**, for example *"Record 250 gerbera, grade B, at Jashore Farm B, 6 damaged"*. A card appears. Tap **Review and save**, and the normal form opens already filled in. It works the same way for expenses, day labourers, orders, payments, and check in or out.
+- **Speak** with the microphone button instead of typing (Chrome, Edge and Safari).
+- Tap **+** for a new chat.
+
+### Paper to records
+
+Many farms still write in a notebook. Tap the **camera** button in the assistant and photograph the page: a harvest sheet, a wage slip, an expense receipt or an attendance register, handwritten or printed, in Bangla or English.
+
+The AI lists every record it can read. Untick anything wrong, or tap **Edit** to fix a row, then tap **Add selected records**. Rows it cannot read clearly are marked, and amounts are never guessed. **Undo** is available right after adding.
+
+### AI on the pages
+
+| Page | AI feature |
+|---|---|
+| Dashboard | **Morning briefing:** what matters most today, and the next steps |
+| Reports | **AI insights:** price trends, waste, seasonal planning, buyer risk and costs |
+| Payments and Dues | **Payment reminder:** a polite message for a buyer who owes money. Copy it, or send it with **WhatsApp**. |
+| Decent Work (SDG 8.3) | **Lender summary:** a plain summary of your records for a bank or microfinance officer. Copy or print it. |
+
+### Usage limit
+
+The AI uses Google Gemini's free tier, so it has a daily limit.
+
+- The app shows **AI uses left today**. The count resets at midnight (Bangladesh time).
+- Each chat message or write-up uses 1, an insights report uses 2, and a photo uses 4.
+- Briefings and insights are saved for the day, so opening them again costs nothing. Tap **Refresh** for a new one.
+- If you see *"The AI is busy"*, wait a minute. If you see *"limit"*, try again tomorrow. Everything else in BloomTracker keeps working without AI.
+
+> AI can make mistakes. Always check numbers before you save or send anything.
+
+---
+
 ## 18. A typical day on the farm
 
 | Time | Who | What to do in BloomTracker |
@@ -362,6 +404,7 @@ Every change, with the time and the role that made it, for example *Checked in R
 | Afternoon | Manager | **Dispatch** orders as vehicles leave. **+ Add expense** for anything bought. |
 | Evening | Manager | **Mark delivered**, **Record payment** for money received, **Pay now** for day labour. |
 | End of day | Supervisor | Scan cards again in **Auto** mode to check everyone out. |
+| Morning | Manager | Tap **Get briefing** on the dashboard. |
 | End of month | Admin | **Reports → Print** or **Export CSV**. Review **Decent Work (SDG 8.3)**. |
 
 ---
@@ -376,6 +419,7 @@ Every change, with the time and the role that made it, for example *Checked in R
 | A card will not scan | Hold it flat, fill most of the frame, and avoid glare from the lamination. Or type the ID by hand under **No camera? Try a sample scan**. |
 | My entries disappeared | Data is stored per browser and per device. A private window, clearing website data, or a different phone starts fresh. |
 | I made a mistake | Tap **Undo** on the message that appears right after the change. |
+| AI says it is busy or the limit is reached | Wait a minute, or try tomorrow. Everything else works without AI. |
 | The menu covers the page on a phone | Tap outside the menu, on the darkened area, to close it. |
 
 ---

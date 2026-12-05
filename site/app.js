@@ -199,9 +199,10 @@ function ask(title, msg, ok, danger) {
   });
 }
 function form(title, fields, ok, label) {
+  const pre = form.pre || null; form.pre = null;
   const sc = document.createElement('div'); sc.className = 'scrim';
   const fh = fields.map(f => {
-    const v = f.v ?? '', id = 'f_' + f.n;
+    const v = (pre && pre[f.n] != null && pre[f.n] !== '' ? pre[f.n] : f.v) ?? '', id = 'f_' + f.n;
     let inp;
     if (f.t === 'select') inp = `<select id="${id}" name="${f.n}">${f.o.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(ov)}" ${String(ov) === String(v) ? 'selected' : ''}>${esc(ol)}</option>`; }).join('')}</select>`;
     else if (f.t === 'textarea') inp = `<textarea id="${id}" name="${f.n}" rows="2">${esc(v)}</textarea>`;
@@ -456,6 +457,7 @@ function render(anim) {
   renderShell(); if (lang === 'bn') BrookieI18n.apply(document.body); save();
   document.body.classList.toggle('kiosk-on', role === 'kiosk');
   if (window.BTfillQR) BTfillQR(pe);
+  if (window.BTAI) BTAI.decorate(page, pe);
   if (role === 'kiosk' && window.BTkiosk) BTkiosk();
   if (anim) BrookieFX.countAll(pe);
 }
@@ -673,6 +675,42 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
   window.BTkiosk = function () { if (!$('.scan')) openScanner({ kiosk: 1 }); };
   window.BTfillQR = function (root) { $$('[data-qr]', root).forEach(function (el) { qrSvg(el.dataset.qr).then(function (svg) { el.innerHTML = svg; }); }); }; ACT.idcards = function () { return openCards(); }; ACT.idcard = function (id) { return openCards(id); };
 })();
+
+/* ---------- small API for the AI module (ai.js) ---------- */
+const okDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') && d <= TODAY ? d : TODAY;
+window.BT = {
+  get S() { return S; }, get role() { return role; }, get lang() { return lang; }, get page() { return page; },
+  TODAY, USER, addD, F, B, stock, oDue, oTotal, oPaid, live, money, tk, fmt, esc, t, toast, render, save, logA, isLate, ic, dshort,
+  go(p) { if (allowed().some(x => x[0] === p)) location.hash = p; },
+  can(p) { return allowed().some(x => x[0] === p); },
+  prefill(name, pre, id) { form.pre = pre; doAct(name, id); },
+  /* add one record straight from an AI-read paper register. Returns '' or a reason it was skipped. */
+  add(type, x) {
+    const n = v => Number(v) || 0, snap = JSON.stringify(S);
+    if (type === 'harvest') {
+      const f = S.flowers.find(f => f.id === x.flower || f.name.toLowerCase() === String(x.flower || '').toLowerCase() || f.bn === x.flower); if (!f) return 'unknown flower';
+      if (!(n(x.qty) > 0)) return 'no quantity'; if (n(x.damaged) > n(x.qty)) return 'damaged more than harvested';
+      S.prod.push({ id: 'P' + Date.now() + Math.random().toString(36).slice(2, 5), date: okDate(x.date), farm: S.farms.includes(x.farm) ? x.farm : S.farms[0], flower: f.id, qty: n(x.qty), grade: ['A', 'B', 'C'].includes(x.grade) ? x.grade : 'A', damaged: n(x.damaged), plan: Math.round(f.base / 3) });
+      logA(`Recorded harvest from paper: ${fmt(x.qty)} ${f.name}`);
+    } else if (type === 'expense') {
+      if (!(n(x.amount) > 0)) return 'no amount';
+      const cats = ['Seeds / bulbs', 'Fertilizer', 'Pesticide', 'Utilities', 'Labour', 'Packaging', 'Transport', 'Equipment', 'Other'];
+      S.expenses.push({ id: 'X' + Date.now() + Math.random().toString(36).slice(2, 5), date: okDate(x.date), cat: cats.includes(x.cat) ? x.cat : 'Other', desc: String(x.desc || x.cat || 'Expense').slice(0, 80), amount: n(x.amount), farm: S.farms[0] });
+      logA(`Expense from paper ${tk(n(x.amount))}: ${x.desc || x.cat}`);
+    } else if (type === 'labour') {
+      if (!String(x.name || '').trim()) return 'no name';
+      S.labour.push({ id: 'L' + Date.now() + Math.random().toString(36).slice(2, 5), name: String(x.name).slice(0, 40), date: okDate(x.date), task: x.task || 'Harvesting', days: n(x.days) > 0 ? n(x.days) : 1, rate: n(x.rate) > 0 ? n(x.rate) : 550, paid: false });
+      logA(`Added day labourer from paper: ${x.name}`);
+    } else if (type === 'attendance') {
+      const e = S.emps.find(e => e.id === x.emp || e.name.toLowerCase() === String(x.emp || x.name || '').toLowerCase()); if (!e) return 'unknown worker';
+      const tm = v => /^\d{1,2}:\d{2}$/.test(v || '') ? v.padStart(5, '0') : null; if (!tm(x.in)) return 'no check-in time';
+      const d = okDate(x.date); (S.att[d] = S.att[d] || {})[e.id] = { in: tm(x.in), out: tm(x.out) };
+      logA(`Attendance from paper: ${e.name} ${x.in}${x.out ? '-' + x.out : ''}`);
+    } else return 'unknown type';
+    save(); return '';
+  },
+  undoTo(snap, msg) { toast(msg, snap); }
+};
 
 render(true);
 })();
