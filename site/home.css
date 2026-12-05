@@ -125,3 +125,12 @@ html[data-theme=dark] .lfa{fill:color-mix(in srgb,var(--d2) 55%,#000)}
 .stm::before{content:none}
 @media(max-width:1100px){.hero-g{grid-template-columns:1fr}.hero-art{width:min(520px,92%);margin:0 auto}}
 @media(max-width:560px){.hero-art{width:min(400px,100%)}.pill{padding-right:14px}}
+
+/* v16 fixes: roadmap cards need padding + radius, phone frame scaling, calmer nav */
+.road>div{padding:34px 30px!important;border-radius:26px}
+.cta-s .wrap{border-radius:36px}
+.phone iframe{position:absolute;left:11px;top:11px;width:390px;height:780px;transform-origin:0 0;max-width:none}
+.nav .wrap{background:color-mix(in srgb,var(--bg) 78%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+@media(max-width:560px){.road>div{padding:30px 26px!important}}
+@media(max-width:1340px){.cta-s .wrap{margin-inline:var(--gut);max-width:none;padding:clamp(48px,8vw,90px) clamp(22px,4vw,48px)}}
+@media(max-width:760px){.pvf{padding:8px 20px 28px}}

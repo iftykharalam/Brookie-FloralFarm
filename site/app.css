@@ -232,3 +232,8 @@ html.tswap *,html.tswap *::before,html.tswap *::after{transition:background-colo
 @keyframes sheet{from{transform:translateY(100%)}}
 @keyframes sheetout{to{transform:translateY(100%)}}
 @media(hover:none){.stat:hover,.btn:hover,.card.lift:hover{transform:none;box-shadow:none}}
+
+/* embedded in the landing phone frame: clear the notch, hide desktop chrome */
+html.embed .top{padding-top:44px}
+html.embed .side{display:none!important}
+html.embed body{overscroll-behavior:contain}
