@@ -1,0 +1,9 @@
+/* Language toggle: sliding thumb. Shared by landing and app. */
+.lg{position:relative;display:inline-grid!important;grid-template-columns:1fr 1fr;padding:3px!important;border-radius:999px!important;background:var(--soft)!important;border:1px solid var(--line)!important;isolation:isolate;gap:0}
+.lg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:linear-gradient(135deg,var(--d1,var(--rose)),var(--d2,var(--green)));box-shadow:0 6px 16px -6px color-mix(in srgb,var(--d2,var(--green)) 70%,transparent);transition:transform .5s cubic-bezier(.34,1.4,.5,1)}
+.lg:has(button[data-l=bn].on)::before{transform:translateX(100%)}
+.lg button{background:none!important;box-shadow:none!important;border:0;border-radius:999px!important;min-width:56px;padding:7px 14px!important;font-weight:600;font-size:13px;color:var(--mut)!important;cursor:pointer;transition:color .3s;white-space:nowrap}
+.lg button:hover{color:var(--ink)!important}
+.lg button.on{color:#fff!important}
+.lg button:focus-visible{outline-offset:1px}
+@media(max-width:520px){.lg button{min-width:46px;padding:6px 10px!important}}
