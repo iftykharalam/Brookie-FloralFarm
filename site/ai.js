@@ -11,6 +11,25 @@
   var LS = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 
   /* ---------- server ---------- */
+  /* Bangla answers: names in Bangla, case endings joined, common misspellings fixed. Record fields (actions, rows) stay as given. */
+  var FIXES = [[/নূন্যতম/g, 'ন্যূনতম'], [/ছিলো/g, 'ছিল'], [/হলো না/g, 'হয়নি'], [/মেয়াদ উত্তীর্ণ/g, 'মেয়াদোত্তীর্ণ'], [/বকেয়া/g, 'বাকি'], [/কোেকে/g, 'কোথা থেকে'], [/[ऀ-ॿ਀-෿]/g, '']];
+  function gen(x) { return /[ঀ-৿]$/.test(x) ? x + (/[া-ৌঅ-ঔ]$/.test(x) ? 'র' : 'ের') : x + '-এর'; }
+  function tidyText(x) {
+    if (A.lang !== 'bn' || typeof x !== 'string') return x;
+    var names = [];
+    (A.S.buyers || []).forEach(function (b) { names.push(b.name); }); (A.S.emps || []).forEach(function (e) { names.push(e.name); });
+    names.sort(function (a, b) { return b.length - a.length; }).forEach(function (n) { var bn = t(n); if (bn && bn !== n) x = x.split(n).join(bn); });
+    x = x.replace(/([ঀ-৿]+)(?:\s+|-)এর(?=[\s,।?!:;)]|$)/g, function (_, w) { return gen(w); });
+    FIXES.forEach(function (f) { x = x.replace(f[0], f[1]); });
+    return x;
+  }
+  function bnTidy(o, k) {
+    if (A.lang !== 'bn' || k === 'actions' || k === 'rows') return o;
+    if (typeof o === 'string') return tidyText(o);
+    if (Array.isArray(o)) return o.map(function (v) { return bnTidy(v, k); });
+    if (o && typeof o === 'object') { var r = {}; for (var key in o) r[key] = bnTidy(o[key], key); return r; }
+    return o;
+  }
   function post(path, body) {
     body.lang = A.lang; body.role = A.role;
     return fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-visitor': VID }, body: JSON.stringify(body) })
@@ -19,12 +38,12 @@
         return r.json().catch(function () { return { error: 'AI is not available right now.' }; }).then(function (j) {
           if (j.usage) { USE = j.usage; paintLeft(); }
           if (!r.ok || j.error) throw new Error(j.error || 'AI is not available right now.');
-          return JSON.parse(JSON.stringify(j.data).replace(/[০-৯]/g, function (c) { return c.charCodeAt(0) - 2534; }));
+          return bnTidy(JSON.parse(JSON.stringify(j.data).replace(/[০-৯]/g, function (c) { return c.charCodeAt(0) - 2534; })));
         });
       });
   }
   function status() { fetch(API + 'status', { headers: { 'x-visitor': VID } }).then(function (r) { return r.json(); }).then(function (j) { if (j.usage) { USE = j.usage; paintLeft(); } }).catch(function () { }); }
-  function paintLeft() { $$('[data-ai-left]').forEach(function (el) { el.textContent = USE ? t('Your AI use') + ': ' + USE.today + ' ' + t('today') + ' · ' + USE.total + ' ' + t('total') : ''; }); }
+  function paintLeft() { $$('[data-ai-left]').forEach(function (el) { el.textContent = !USE ? '' : A.lang === 'bn' ? 'আপনার AI ব্যবহার: আজ ' + USE.today + ' বার · মোট ' + USE.total + ' বার' : t('Your AI use') + ': ' + USE.today + ' ' + t('today') + ' · ' + USE.total + ' ' + t('total'); }); }
 
   /* ---------- compact farm summary for the model (only what this role may see) ---------- */
   function ctx() {
@@ -128,7 +147,7 @@
     var late = (c.workersToday || []).filter(function (x) { return x.late; });
     if (late.length) q.push({ ic: 'team', q: 'Who came late today, and is it a pattern?' });
     var du = (c.dues || []).filter(function (d) { return d.overdueDays > 0; })[0];
-    if (du) q.push({ ic: 'cash', q: bn ? du.buyerName + '-এর ' + A.tk(du.due) + ' বকেয়া কীভাবে আদায় করব?' : 'How should I follow up with ' + du.buyerName + ' about ' + A.tk(du.due) + '?' });
+    if (du) q.push({ ic: 'cash', q: bn ? (function (x) { return /[\u0980-\u09FF]$/.test(x) ? x + (/[\u09BE-\u09CC\u0985-\u0994]$/.test(x) ? 'র' : 'ের') : x + '-এর'; })(t(du.buyerName)) + ' কাছে বাকি ' + A.tk(du.due) + ' কীভাবে আদায় করব?' : 'How should I follow up with ' + du.buyerName + ' about ' + A.tk(du.due) + '?' });
     var low = (c.supplies || []).filter(function (x) { return x.low; });
     if (low.length) q.push({ ic: 'inventory', q: 'Which supplies are low and how much should I order?' });
     if (r === 'farmer') q.push({ ic: 'production', q: 'Record 300 roses, grade A, at Savar Farm A' });

@@ -220,3 +220,6 @@ footer.ft{padding:clamp(80px,9vw,140px) 0 40px;text-align:left;color:var(--mut);
 .close .wrap{z-index:1}
 .kp b,.stat b{font-variant-numeric:tabular-nums}
 @media(max-width:560px){.pet.tn:nth-child(3n){display:none}}
+/* Bangla: the line mask (.ln-o overflow:hidden) cropped tall vowel marks and descenders; give them room, offset by negative margins */
+:lang(bn) .ln-o{padding:.2em 0 .36em;margin-top:-.14em;margin-bottom:-.28em}
+:lang(bn) .ln-i{padding-bottom:.06em}

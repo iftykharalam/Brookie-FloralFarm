@@ -137,3 +137,4 @@
   .aip-f{padding:8px 10px 4px}
   .aip-n{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 }
+.aip-h small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.aip-h>div{min-width:0}
