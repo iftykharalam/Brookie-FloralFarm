@@ -120,3 +120,20 @@
 .dash-snap{margin:4px 0 14px}.dash-snap .snap-g{grid-template-columns:repeat(4,1fr)}
 @media(max-width:900px){.dash-snap .snap-g{grid-template-columns:1fr 1fr}}
 .aip-f textarea{min-height:46px;line-height:22px}
+/* phone: less congestion on the assistant home (tools stay in the composer: camera + mic) */
+@media(max-width:520px){
+  .aip-b{padding:14px 12px;gap:12px}
+  .aip-hero{padding:0}.aip-hero h3{font-size:18px}
+  .aip-e{gap:10px}
+  .snap-g{gap:8px}
+  .snap{min-height:0;padding:10px 10px 9px;gap:2px;border-radius:14px}
+  .snap b{font-size:19px}
+  .snap span{display:none}
+  .snap em{padding-top:4px;font-size:11px}
+  .aip-q{gap:6px}
+  .aip-q button:nth-child(n+4){display:none}
+  .aip-q button{padding:9px 10px;border-radius:13px}
+  .aip-tools{display:none}
+  .aip-f{padding:8px 10px 4px}
+  .aip-n{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+}

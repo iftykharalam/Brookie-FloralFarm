@@ -15,7 +15,7 @@ const KEY = 'brookie.v1';
 /* ---------- i18n ---------- */
 const BN = {
   'Dashboard': 'ড্যাশবোর্ড', 'Workforce': 'কর্মী ও শ্রমিক', 'Production': 'উৎপাদন', 'Inventory': 'মজুত', 'Buyers': 'ক্রেতা', 'Orders & Sales': 'অর্ডার ও বিক্রয়',
-  'Payments & Dues': 'পেমেন্ট ও বাকি', 'Delivery': 'ডেলিভারি', 'Expenses': 'খরচ', 'Reports': 'রিপোর্ট', 'Decent Work (SDG 8.3)': 'শোভন কাজ (এসডিজি ৮.৩)', 'Activity log': 'কার্যকলাপ লগ',
+  'Payments & Dues': 'পেমেন্ট ও বাকি', 'Delivery': 'ডেলিভারি', 'Expenses': 'খরচ', 'Reports': 'রিপোর্ট', 'Decent Work (SDG 8.3)': 'শোভন কাজ (এসডিজি 8.3)', 'Activity log': 'কার্যকলাপ লগ',
   'Harvested today': 'আজ কাটা হয়েছে', 'Stock available': 'মজুত আছে', 'Sold today': 'আজ বিক্রি', 'Damaged / wasted today': 'আজ নষ্ট', 'Staff present': 'উপস্থিত কর্মী', 'Day labour today': 'আজকের দিনমজুর',
   'Orders today': 'আজকের অর্ডার', 'Pending orders': 'অপেক্ষমাণ অর্ডার', 'Delivered today': 'আজ ডেলিভারি', 'Sales today': 'আজকের বিক্রয়', 'Expenses today': 'আজকের খরচ', 'Estimated result today': 'আজকের আনুমানিক ফলাফল',
   'Payments received today': 'আজ পাওয়া টাকা', 'Outstanding dues': 'মোট বাকি', 'Alerts': 'সতর্কতা', 'Today': 'আজ', 'Add': 'যোগ করুন', 'Save': 'সংরক্ষণ', 'Cancel': 'বাতিল',
@@ -587,7 +587,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     return { kind: 'ok', what: 'Checked in', time: now, changed: 1, a: a, lock: a.at + LOCK };
   }
   var mins = function (hm) { var p = String(hm).split(':'); return +p[0] * 60 + +p[1]; };
-  var dur = function (m) { m = Math.max(0, Math.round(m)); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' m'; };
+  var dur = function (m) { m = Math.max(0, Math.round(m)); return lang === 'bn' ? Math.floor(m / 60) + ' ঘণ্টা ' + (m % 60) + ' মিনিট' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' m'; };
   var left = function (ms) { var x = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), sec = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0'); };
   function monthStats(e) {
     var m0 = TODAY.slice(0, 7), ds = Object.keys(S.att).filter(function (d) { return d.slice(0, 7) === m0 && S.att[d][e.id]; });
@@ -601,14 +601,14 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     if (a) {
       c.push('<span>' + t('In') + ' <b>' + esc(a.in) + '</b></span>');
       var lm = mins(a.in) - mins('07:00');
-      c.push(isLate(a.in) ? '<span class="late">' + t('Late by') + ' <b>' + (lm >= 60 ? dur(lm) : lm + ' min') + '</b></span>' : '<span class="good">' + t('On time') + '</span>');
+      c.push(isLate(a.in) ? '<span class="late">' + t('Late by') + ' <b>' + (lm >= 60 ? dur(lm) : lm + (lang === 'bn' ? ' মিনিট' : ' min')) + '</b></span>' : '<span class="good">' + t('On time') + '</span>');
       if (a.out) { c.push('<span>' + t('Out') + ' <b>' + esc(a.out) + '</b></span>'); c.push('<span>' + t('Worked') + ' <b>' + dur(mins(a.out) - mins(a.in)) + '</b></span>'); }
     }
     if (r.lock && r.lock > Date.now()) c.push(lockChip(r.lock));
     c.push('<span>' + t('This month') + ' <b>' + ms.present + ' ' + t('days') + '</b>' + (ms.late ? ' · ' + ms.late + ' ' + t('late') : '') + '</span>');
     var hi = r.out ? 'Goodbye' : r.what === 'Checked in' ? g : '';
     return '<div class="rc-p">' + window.BTavatar(e) + '<i class="rc-k">' + (kind === 'ok' ? '<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 7v6M12 16.5v.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>') + '</i></div>' +
-      '<div class="rc-m">' + (hi ? '<small class="rc-h">' + esc(t(hi)) + '</small>' : '') + '<b class="rc-n">' + esc(e.name) + '</b><small class="rc-r">' + esc(e.role) + ' · ' + esc(e.id) + '</small>' +
+      '<div class="rc-m">' + (hi ? '<small class="rc-h">' + esc(t(hi)) + '</small>' : '') + '<b class="rc-n">' + esc(e.name) + '</b><small class="rc-r">' + esc(t(e.role)) + ' · ' + esc(e.id) + '</small>' +
       '<p class="rc-s">' + esc(t(r.what)) + (r.time ? ' · ' + esc(r.time) : '') + '</p><div class="rc-c">' + c.join('') + '</div></div>';
   }
 

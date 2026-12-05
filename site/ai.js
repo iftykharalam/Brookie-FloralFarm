@@ -149,7 +149,9 @@
       .then(function () { snapBusy = false; if (P && !H.length) draw(); $$('.snap-wrap').forEach(function (el) { el.innerHTML = snapHtml(); if (A.lang === 'bn') BrookieI18n.apply(el); }); });
   }
   function openPanel() {
-    if (P) { P.classList.add('on'); $('textarea', P).focus(); return; }
+    /* on touch phones, focusing the box while the panel is still sliding in makes iOS pan/zoom the page: wait for the user to tap */
+    var touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    if (P) { P.classList.add('on'); if (!touch) $('textarea', P).focus(); return; }
     P = document.createElement('section'); P.className = 'aip on'; P.setAttribute('aria-label', t('Ask BloomTracker'));
     var mic = window.SpeechRecognition || window.webkitSpeechRecognition;
     P.innerHTML = '<div class="aip-h"><span class="aip-ic">' + AIIC() + '</span><div><b>' + t('Ask BloomTracker') + '</b><small><i class="live"></i>Gemini · <span data-ai-left></span></small></div><span class="sp"></span><button class="tbtn" data-ai-new type="button" title="' + esc(t('New chat')) + '" aria-label="' + esc(t('New chat')) + '">' + A.ic('plus') + '</button><button class="tbtn" data-ai-x type="button" aria-label="' + esc(t('Close')) + '"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
@@ -181,7 +183,7 @@
     $('input[type=file]', P).addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (f) paper(f); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && P && P.classList.contains('on') && !$('.scrim')) closePanel(); });
     if (A.lang === 'bn') BrookieI18n.apply(P);
-    ta.focus();
+    if (!touch) ta.focus();
   }
   function closePanel() { if (P) P.classList.remove('on'); }
   function draw() {
@@ -265,7 +267,7 @@
       var why = A.add(x.type, x); if (why) x.skip = why; else { x.done = true; x.skip = ''; n++; }
     });
     saveH(); A.render(); draw();
-    if (n) A.undoTo(snap, n + ' ' + t(n === 1 ? 'record added' : 'records added')); else A.toast('Nothing was added');
+    if (n) A.undoTo(snap, n + (A.lang === 'bn' ? '' : ' ') + t(n === 1 ? 'record added' : 'records added')); else A.toast('Nothing was added');
   }
   function editRow(i, k) {
     var x = H[i].rows[k], d = ACTS[x.type]; if (!d) return;
