@@ -4,10 +4,12 @@
   var DICT = {}, PAT = [];
   var get = function () { try { return localStorage.getItem('brookie.lang') || 'en'; } catch (e) { return 'en'; } };
   var lang = get();
+  /* a hair space between an English digit and Bangla after it, so "1টি" does not merge into one shape */
+  function gap(x) { return typeof x === 'string' ? x.replace(/(\d)(?=[\u0980-\u09FF])/g, '$1\u2009') : x; }
   function tr(s) {
     var k = s.replace(/\s+/g, ' ').trim(); if (!k) return null;
-    if (DICT[k]) return DICT[k];
-    for (var i = 0; i < PAT.length; i++) { var m = k.match(PAT[i][0]); if (m) return PAT[i][1].apply(null, m); }
+    if (DICT[k]) return gap(DICT[k]);
+    for (var i = 0; i < PAT.length; i++) { var m = k.match(PAT[i][0]); if (m) return gap(PAT[i][1].apply(null, m)); }
     return null;
   }
   var ATTR = ['placeholder', 'title', 'aria-label'];

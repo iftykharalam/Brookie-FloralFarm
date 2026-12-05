@@ -39,7 +39,7 @@ docker compose up -d      # then open http://localhost:8140
 Get a free key at https://aistudio.google.com. Never commit the key. Without it, serve the `site/` folder with any static web server and everything except AI works.
 
 ## Tech
-Plain HTML, CSS and JavaScript. Fonts are self-hosted (Bricolage Grotesque, DM Sans, Inter, Noto Sans Bengali). Icons: Solar icon set. Smooth scrolling: Lenis. The SDG 8 icon is the United Nations' artwork (public domain on Wikimedia Commons); this project is not endorsed by the UN. The page uses a lily as its main flower, with gerbera, rose and chrysanthemum drawn as inline SVG.
+Plain HTML, CSS and JavaScript. Fonts are self-hosted (Plus Jakarta Sans for English, Hind Siliguri for Bangla). Icons: Solar icon set. Smooth scrolling: Lenis. The SDG 8 icon is the United Nations' artwork (public domain on Wikimedia Commons); this project is not endorsed by the UN. The page uses a lily as its main flower, with gerbera, rose and chrysanthemum drawn as inline SVG.
 
 ## AI tools disclosure
 This project was built with the help of Claude Code (Anthropic) for code, design and copy. At runtime the app's AI features call the Google Gemini API through the server proxy; AI answers can be wrong, so every AI-suggested record must be confirmed by a person.

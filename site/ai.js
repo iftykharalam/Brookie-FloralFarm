@@ -19,7 +19,7 @@
         return r.json().catch(function () { return { error: 'AI is not available right now.' }; }).then(function (j) {
           if (j.usage) { USE = j.usage; paintLeft(); }
           if (!r.ok || j.error) throw new Error(j.error || 'AI is not available right now.');
-          return JSON.parse(JSON.stringify(j.data).replace(/[০-৯]/g, function (c) { return c.charCodeAt(0) - 2534; }));
+          return JSON.parse(JSON.stringify(j.data).replace(/[০-৯]/g, function (c) { return c.charCodeAt(0) - 2534; }).replace(/(\d)(?=[\u0980-\u09FF])/g, '$1\u2009'));
         });
       });
   }
