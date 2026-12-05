@@ -225,3 +225,8 @@ footer.ft{padding:clamp(80px,9vw,140px) 0 40px;text-align:left;color:var(--mut);
 :lang(bn) .ln-i{padding-bottom:.06em}
 /* Bangla statement lines: more leading and gap between lines/paragraphs */
 :lang(bn) .ln{line-height:1.42;margin-bottom:.9em}
+/* Statement lines: a big gap so each line sharpens on its own as it scrolls up */
+.ln,:lang(bn) .ln{margin-bottom:clamp(140px,34vh,360px);filter:blur(calc((1 - var(--o,1)) * 14px))}
+.ln:last-child,:lang(bn) .ln:last-child{margin-bottom:0}
+.stmt{padding-bottom:clamp(60px,14vh,160px)}
+@media(prefers-reduced-motion:reduce){.ln,:lang(bn) .ln{filter:none;margin-bottom:.6em}}
