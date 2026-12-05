@@ -194,3 +194,7 @@ footer.ft{padding:clamp(80px,9vw,140px) 0 40px;text-align:left;color:var(--mut);
 .sdgtile{background:none}
 .ft-bot .cr{flex-basis:100%;opacity:.7;font-size:12px}
 @media(max-width:900px){.road2{gap:clamp(60px,13vw,84px)}.s1{left:66%;top:-2%}}
+/* roadmap: smaller, calmer flowers */
+.rm-art{width:128px;height:128px}.road2::before,.road2::after{top:64px}
+.rm-art .lily,.rm-art .fl{width:108px;height:108px}.rm-art .bud{width:84px;height:116px}
+@media(max-width:900px){.road2{gap:clamp(44px,10vw,64px)}.road2::before,.road2::after{left:34px;top:34px;bottom:34px}.rm{grid-template-columns:68px 1fr;column-gap:22px}.rm-art{width:68px;height:68px}.rm-art .lily,.rm-art .fl{width:56px;height:56px}.rm-art .bud{width:42px;height:64px}}
