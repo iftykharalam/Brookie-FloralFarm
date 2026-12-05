@@ -386,3 +386,6 @@ body.kiosk-on .side,body.kiosk-on .bnav,body.kiosk-on .top{visibility:hidden}
 .scan.kiosk .rc-n{font-size:clamp(24px,2.8vw,36px)}.scan.kiosk .rc-h{font-size:15px}.scan.kiosk .rc-s{font-size:18px}.scan.kiosk .rc-c>span{font-size:14px;padding:6px 12px}
 @media(max-width:820px){.sview{min-height:38vh}.rc-p{width:76px;height:76px}.rc-n{font-size:19px}.rcard{gap:12px;padding:12px}.scan.kiosk .rc-p{width:88px;height:88px}}
 .sfi .sc-lock{display:block;width:fit-content}
+
+/* flower photos in tables */
+.fpic{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none;box-shadow:0 0 0 1px var(--line)}

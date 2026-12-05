@@ -29,7 +29,9 @@ How it stays within the free usage limits:
 - AI never saves anything by itself: every suggested record opens the normal form or a tick list for the user to confirm.
 
 ## Self-hosted
-The live demo is self-hosted: it runs from this repo with Docker on our own server (nginx serving the `site/` folder, plus the small AI proxy), with no third-party hosting platform. The only outside service is the Gemini API for the AI features.
+The live demo is self-hosted: it runs from this repo with Docker on our own server (nginx serving the `site/` folder, plus the small AI proxy), and that server is the main host. The only outside service is the Gemini API for the AI features.
+
+Backup: if our server goes offline, a Cloudflare Worker (`cloudflare/fallback-worker.js`) serves the same site at the same address from a GitHub Pages copy (https://iftykharalam.github.io/Brookie-FloralFarm/), which GitHub rebuilds from `site/` on every push. The whole app still works from the backup, because demo data lives in the browser. The AI features need our server, so they pause until it is back.
 
 ## Run it
 ```bash

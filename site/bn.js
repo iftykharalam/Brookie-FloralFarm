@@ -523,3 +523,4 @@ BrookieI18n.add({
 "Everything, for the whole society": "পুরো সমিতির সব তথ্য",
 "Wall tablet for ID card attendance": "দেয়ালে লাগানো ট্যাবলেট, আইডি কার্ডে হাজিরার জন্য"
 });
+BrookieI18n.add({'AI is busy right now. Try again.':'AI এখন ব্যস্ত। একটু পরে আবার চেষ্টা করুন।','Retry':'আবার চেষ্টা করুন'});

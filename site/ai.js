@@ -162,6 +162,7 @@
   var forget = function (k) { try { localStorage.setItem(k, 'null'); } catch (e) { } };
   function snapHtml() {
     var d = LS.get(SNAP());
+    if (!d && LS.get(SNAP() + '.err')) return '<div class="aip-err-row"><p class="aip-err">' + esc(t('AI is busy right now. Try again.')) + '</p><button type="button" class="aip-mini" data-snap-redo>' + esc(t('Retry')) + '</button></div>';
     if (!d) return '<div class="snap-g">' + [0, 1, 2, 3].map(function () { return '<div class="snap sk"><i></i><i></i><i></i></div>'; }).join('') + '</div>';
     return '<div class="snap-g">' + (d.cards || []).slice(0, 4).map(function (c) { return '<button type="button" class="snap ' + esc(c.tone || '') + '" data-q="' + esc(c.ask || c.title) + '"><small>' + esc(c.title) + '</small><b>' + esc(c.value) + '</b><span>' + esc(c.detail) + '</span><em>' + A.ic('chat') + esc(t('Ask')) + '</em></button>'; }).join('') + '</div>';
   }
@@ -329,8 +330,9 @@
     if (A.role === 'kiosk') return;
     if (page === 'dashboard') {
       pe.insertAdjacentHTML('afterbegin', card('aiBrief', 'Morning briefing', 'What matters most today, from your records', '<button class="btn btn-p btn-sm" data-ai-go type="button">' + t('Get briefing') + '</button>'));
-      $('#aiBrief .ph').insertAdjacentHTML('afterend', '<div class="dash-snap"><div class="aip-sec"><span>' + A.ic('ai') + t('AI snapshot') + '</span>' + (LS.get(SNAP()) ? '' : '<button type="button" class="aip-mini" data-snap-go>' + t('Show') + '</button>') + '</div><div class="snap-wrap">' + (LS.get(SNAP()) ? snapHtml() : '') + '</div></div>');
-      $('#aiBrief').addEventListener('click', function (e) { var q = e.target.closest('.snap[data-q]'); if (q) { openPanel(); var ta = $('textarea', P); ta.value = q.dataset.q; send(); } if (e.target.closest('[data-snap-go]')) { e.target.closest('[data-snap-go]').hidden = true; $('#aiBrief .snap-wrap').innerHTML = snapHtml(); loadSnap(true); } });
+      $('#aiBrief .ph').insertAdjacentHTML('afterend', '<div class="dash-snap"><div class="aip-sec"><span>' + A.ic('ai') + t('AI snapshot') + '</span>' + '</div><div class="snap-wrap">' + snapHtml() + '</div></div>');
+      if (!LS.get(SNAP()) && !LS.get(SNAP() + '.err')) loadSnap();
+      $('#aiBrief').addEventListener('click', function (e) { var q = e.target.closest('.snap[data-q]'); if (q) { openPanel(); var ta = $('textarea', P); ta.value = q.dataset.q; send(); } if (e.target.closest('[data-snap-redo]')) { forget(SNAP() + '.err'); $('#aiBrief .snap-wrap').innerHTML = snapHtml(); loadSnap(true); } if (e.target.closest('[data-snap-go]')) { e.target.closest('[data-snap-go]').hidden = true; $('#aiBrief .snap-wrap').innerHTML = snapHtml(); loadSnap(true); } });
       var el = $('#aiBrief'), k = dayKey('brief'), go = function (force) { $('[data-ai-go]', el).hidden = true; load(el, 'brief', { ctx: ctx() }, k, paintBrief, force); };
       if (LS.get(k)) go(false);
       el.addEventListener('click', function (e) { if (e.target.closest('[data-ai-go]')) go(false); if (e.target.closest('[data-ai-redo]')) go(true); });

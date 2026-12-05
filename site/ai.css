@@ -138,3 +138,7 @@
   .aip-n{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 }
 .aip-h small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.aip-h>div{min-width:0}
+
+/* dashboard snapshot: space under the heading, and the error row with Retry */
+.dash-snap .aip-sec{margin-bottom:12px}
+.aip-err-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
