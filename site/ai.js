@@ -3,7 +3,9 @@
 (function () {
   'use strict';
   if (!window.BT) return;
-  var A = window.BT, API = 'ai-api/', LEFT = null, busy = false;
+  var A = window.BT, API = 'ai-api/', USE = null, busy = false;
+  /* a random id per browser, so each visitor's usage is counted on its own (cleared with site data) */
+  var VID = (function () { var k = 'bt.ai.visitor', v = null; try { v = localStorage.getItem(k); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)); localStorage.setItem(k, v); } } catch (e) { v = 'anon'; } return v; })();
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var t = function (k) { return A.t(k); }, esc = A.esc;
   var LS = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
@@ -11,18 +13,18 @@
   /* ---------- server ---------- */
   function post(path, body) {
     body.lang = A.lang; body.role = A.role;
-    return fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    return fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-visitor': VID }, body: JSON.stringify(body) })
       .catch(function () { throw new Error(navigator.onLine ? 'AI is not available right now.' : 'You are offline. AI needs the internet.'); })
       .then(function (r) {
         return r.json().catch(function () { return { error: 'AI is not available right now.' }; }).then(function (j) {
-          if (j.left) { LEFT = j.left; paintLeft(); }
+          if (j.usage) { USE = j.usage; paintLeft(); }
           if (!r.ok || j.error) throw new Error(j.error || 'AI is not available right now.');
           return JSON.parse(JSON.stringify(j.data).replace(/[০-৯]/g, function (c) { return c.charCodeAt(0) - 2534; }));
         });
       });
   }
-  function status() { fetch(API + 'status').then(function (r) { return r.json(); }).then(function (j) { if (j.left) { LEFT = j.left; paintLeft(); } }).catch(function () { }); }
-  function paintLeft() { $$('[data-ai-left]').forEach(function (el) { el.textContent = LEFT ? t('AI uses left today') + ': ' + Math.min(LEFT.you, LEFT.site) : ''; }); }
+  function status() { fetch(API + 'status', { headers: { 'x-visitor': VID } }).then(function (r) { return r.json(); }).then(function (j) { if (j.usage) { USE = j.usage; paintLeft(); } }).catch(function () { }); }
+  function paintLeft() { $$('[data-ai-left]').forEach(function (el) { el.textContent = USE ? t('Your AI use') + ': ' + USE.today + ' ' + t('today') + ' · ' + USE.total + ' ' + t('total') : ''; }); }
 
   /* ---------- compact farm summary for the model (only what this role may see) ---------- */
   function ctx() {
@@ -325,7 +327,7 @@
       var ids = Object.keys(owe).sort(function (a, b) { return owe[b].reduce(function (s, o) { return s + A.oDue(o); }, 0) - owe[a].reduce(function (s, o) { return s + A.oDue(o); }, 0); });
       if (!ids.length) return;
       pe.insertAdjacentHTML('afterbegin', card('aiRem', 'Payment reminder', 'A polite WhatsApp or SMS message for a buyer who owes money',
-        '<select id="aiBuyer" aria-label="' + esc(t('Buyer')) + '">' + ids.map(function (b) { return '<option value="' + b + '">' + esc(A.B(b).name) + ' · ' + A.tk(owe[b].reduce(function (s, o) { return s + A.oDue(o); }, 0)) + '</option>'; }).join('') + '</select><button class="btn btn-p btn-sm" data-ai-go type="button">' + t('Write reminder') + '</button>'));
+        '<select id="aiBuyer" aria-label="' + esc(t('Buyer')) + '">' + ids.map(function (b) { return '<option value="' + b + '">' + esc(t(A.B(b).name)) + ' · ' + A.tk(owe[b].reduce(function (s, o) { return s + A.oDue(o); }, 0)) + '</option>'; }).join('') + '</select><button class="btn btn-p btn-sm" data-ai-go type="button">' + t('Write reminder') + '</button>'));
       var el3 = $('#aiRem');
       el3.addEventListener('click', function (e) {
         var b = e.target.closest('[data-ai-go]'); if (!b) return;

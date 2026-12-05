@@ -17,13 +17,13 @@ const BN = {
   'Dashboard': 'ড্যাশবোর্ড', 'Workforce': 'কর্মী ও শ্রমিক', 'Production': 'উৎপাদন', 'Inventory': 'মজুত', 'Buyers': 'ক্রেতা', 'Orders & Sales': 'অর্ডার ও বিক্রয়',
   'Payments & Dues': 'পেমেন্ট ও বাকি', 'Delivery': 'ডেলিভারি', 'Expenses': 'খরচ', 'Reports': 'রিপোর্ট', 'Decent Work (SDG 8.3)': 'শোভন কাজ (এসডিজি 8.3)', 'Activity log': 'কার্যকলাপ লগ',
   'Harvested today': 'আজ কাটা হয়েছে', 'Stock available': 'মজুত আছে', 'Sold today': 'আজ বিক্রি', 'Damaged / wasted today': 'আজ নষ্ট', 'Staff present': 'উপস্থিত কর্মী', 'Day labour today': 'আজকের দিনমজুর',
-  'Orders today': 'আজকের অর্ডার', 'Pending orders': 'অপেক্ষমাণ অর্ডার', 'Delivered today': 'আজ ডেলিভারি', 'Sales today': 'আজকের বিক্রয়', 'Expenses today': 'আজকের খরচ', 'Estimated result today': 'আজকের আনুমানিক ফলাফল',
+  'Orders today': 'আজকের অর্ডার', 'Pending orders': 'অপেক্ষায় থাকা অর্ডার', 'Delivered today': 'আজ ডেলিভারি', 'Sales today': 'আজকের বিক্রয়', 'Expenses today': 'আজকের খরচ', 'Estimated result today': 'আজকের আনুমানিক ফলাফল',
   'Payments received today': 'আজ পাওয়া টাকা', 'Outstanding dues': 'মোট বাকি', 'Alerts': 'সতর্কতা', 'Today': 'আজ', 'Add': 'যোগ করুন', 'Save': 'সংরক্ষণ', 'Cancel': 'বাতিল',
   'Check in': 'চেক ইন', 'Check out': 'চেক আউট', 'Name': 'নাম', 'Status': 'অবস্থা', 'Amount': 'টাকা', 'Date': 'তারিখ', 'Flower': 'ফুল', 'Quantity': 'পরিমাণ', 'Buyer': 'ক্রেতা', 'Paid': 'পরিশোধিত', 'Due': 'বাকি',
   'View as': 'ভূমিকা', 'Search': 'খুঁজুন', 'Reset demo data': 'ডেমো ডেটা রিসেট', 'Print': 'প্রিন্ট', 'Export CSV': 'CSV এক্সপোর্ট'
 };
 let lang = localStorage.getItem('brookie.lang') || 'en';
-BrookieI18n.add(BN);
+BrookieI18n.add(Object.fromEntries(Object.entries(BN).filter(([k]) => !(k in BrookieI18n.dict)))); // bn.js wins; this only fills gaps
 const t = k => BrookieI18n.t(k);
 
 /* ---------- seed data ---------- */

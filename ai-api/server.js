@@ -1,6 +1,6 @@
 // BloomTracker AI service: a small proxy to the Gemini API.
 // The API key stays on the server (file mounted at /run/secrets/gemini_key, or GEMINI_API_KEY).
-// Free-tier friendly: per-visitor and site-wide limits, a shared answer cache, small outputs, and model fallback.
+// No artificial caps: every visitor's usage is counted (units: text call = 1, photo = 4), a shared answer cache, small outputs, and model fallback.
 // No dependencies (Node 22 has fetch).
 const http = require('http'), fs = require('fs'), crypto = require('crypto');
 const E = process.env;
@@ -8,28 +8,20 @@ const KEY = (() => { try { return fs.readFileSync(E.GEMINI_KEY_FILE || '/run/sec
 const TEXT = (E.AI_TEXT_MODELS || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite').split(',');
 const SMART = (E.AI_SMART_MODELS || 'gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',');
 const VISION = (E.AI_VISION_MODELS || 'gemini-3.5-flash,gemini-3.5-flash-lite').split(',');
-const LIM = { day: +(E.AI_DAILY_UNITS || 600), min: +(E.AI_PER_MINUTE || 10), ipDay: +(E.AI_IP_DAILY_UNITS || 60), ipMin: +(E.AI_IP_PER_MINUTE || 5) };
 const ORIGINS = (E.AI_ORIGINS || 'https://brooker.craftik.bd,https://brookie.craftik.bd,http://localhost:8140,http://127.0.0.1:8140').split(',');
 const USAGE = E.AI_USAGE_FILE || '/data/usage.json';
 process.on('uncaughtException', e => console.error(e));
 
-/* ---------- usage limits (units: text call = 1, photo = 4) ---------- */
+/* ---------- usage counter (no caps): units per visitor, text call = 1, photo = 4 ---------- */
 const today = () => new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10); // Bangladesh day
-let U = { day: today(), total: 0, ip: {} };
-try { const u = JSON.parse(fs.readFileSync(USAGE, 'utf8')); if (u.day === today()) U = u; } catch (e) { }
-const saveU = () => { try { fs.writeFileSync(USAGE, JSON.stringify(U)); } catch (e) { } };
-const win = { all: [], ip: {} };
-function roll() { if (U.day !== today()) { U = { day: today(), total: 0, ip: {} }; saveU(); } }
-function left(ip) { roll(); return { site: Math.max(0, LIM.day - U.total), you: Math.max(0, LIM.ipDay - (U.ip[ip] || 0)) }; }
-function take(ip, units) {
-  roll(); const now = Date.now(), cut = now - 60e3;
-  win.all = win.all.filter(x => x > cut); const w = (win.ip[ip] = (win.ip[ip] || []).filter(x => x > cut));
-  if (U.total + units > LIM.day) return 'The AI has reached today\'s limit for this site. It resets at midnight.';
-  if ((U.ip[ip] || 0) + units > LIM.ipDay) return 'You have used today\'s AI limit on this device. It resets at midnight.';
-  if (win.all.length >= LIM.min || w.length >= LIM.ipMin) return 'The AI is busy. Please wait a minute and try again.';
-  win.all.push(now); w.push(now); U.total += units; U.ip[ip] = (U.ip[ip] || 0) + units; saveU(); return '';
-}
-function refund(ip, units) { U.total = Math.max(0, U.total - units); U.ip[ip] = Math.max(0, (U.ip[ip] || 0) - units); saveU(); }
+let V = {};
+try { V = JSON.parse(fs.readFileSync(USAGE, 'utf8')).visitors || {}; } catch (e) { }
+const saveU = () => { try { fs.writeFileSync(USAGE, JSON.stringify({ visitors: V })); } catch (e) { } };
+const who = req => (req.headers['x-visitor'] || '').toString().slice(0, 64) || req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
+function rec(id) { const d = today(); let r = V[id]; if (!r) r = V[id] = { day: d, today: 0, total: 0 }; if (r.day !== d) { r.day = d; r.today = 0; } return r; }
+function usage(id) { const r = rec(id); return { today: r.today, total: r.total }; }
+function take(id, units) { const r = rec(id); r.today += units; r.total += units; saveU(); }
+function refund(id, units) { const r = rec(id); r.today = Math.max(0, r.today - units); r.total = Math.max(0, r.total - units); saveU(); }
 
 /* ---------- answer cache (same question + same data = no new call) ---------- */
 const cache = new Map();
@@ -62,7 +54,7 @@ const N = (props, keep) => ({ type: 'OBJECT', properties: Object.fromEntries(Obj
 const BASE = `You are the assistant inside BloomTracker, a record book for small flower farms in Bangladesh (Team Brookie, BRAC University).
 The app supports UN SDG target 8.3: decent work, formal records for small businesses, and access to finance. Only use the farm data given to you. Never invent numbers; if the data does not answer, say so.
 Money is Bangladeshi taka, written like ৳1,250. Keep it short, plain and practical for a farm manager. Never give legal, medical or investment guarantees. Say "estimate" for profit figures (sales minus recorded expenses, not audited profit).`;
-const LANG = l => l === 'bn' ? 'Write every text field in simple Bangla (Bengali script). Write every number, amount, time and date with English digits 0-9, copied exactly from the data (for example ৳1,25,750, 07:29, 8 Oct 2026); never convert or round them. Keep farm, buyer and people names spelled as given. Keep IDs exactly as given.' : 'Write in simple English. Copy numbers exactly from the data.';
+const LANG = l => l === 'bn' ? 'Write every text field in plain, natural, everyday Bangla that a farm manager in Bangladesh speaks (Bengali script); never translate word by word from English, and use common words such as মজুত, বাকি, মজুরি, হাজিরা, ফুল তোলা, নষ্ট, খরচ, বিক্রি, ক্রেতা. Write every number, amount, time and date with English digits 0-9, copied exactly from the data (for example ৳1,25,750, 07:29, 8 Oct 2026); never convert or round them. Inside sentences write people and business names in Bangla script (for example রহিম উদ্দিন, শাহবাগ ফুলের বাজার), but in action fields (name, farm, flower, buyer, emp) copy the names exactly in English as given in the data. Keep IDs exactly as given.' : 'Write in simple English. Copy numbers exactly from the data.';
 const ACTION = N({ type: { type: 'STRING', enum: ['harvest', 'expense', 'labour', 'order', 'payment', 'checkin', 'checkout', 'go'] }, label: STR,
   flower: STR, farm: STR, qty: NUM, damaged: NUM, grade: STR, cat: STR, desc: STR, amount: NUM, name: STR, task: STR, days: NUM, rate: NUM,
   buyer: STR, price: NUM, order: STR, method: STR, emp: STR, page: STR }, ['type', 'label']);
@@ -108,9 +100,9 @@ Match flowers, farms and employees to the lists given (use their ids). Put the d
 /* ---------- server ---------- */
 http.createServer((req, res) => {
   const send = (c, o) => { res.writeHead(c, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
-  const ip = req.headers['cf-connecting-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
+  const ip = who(req);
   const path = req.url.replace(/\?.*$/, '').replace(/^\/+|\/+$/g, '');
-  if (req.method === 'GET' && path === 'status') return send(200, { ok: !!KEY, left: left(ip), limits: { day: LIM.day, you: LIM.ipDay } });
+  if (req.method === 'GET' && path === 'status') return send(200, { ok: !!KEY, usage: usage(ip) });
   if (req.method !== 'POST' || !TASKS[path]) return send(404, { error: 'Not found' });
   const o = req.headers.origin; if (o && !ORIGINS.includes(o)) return send(403, { error: 'Not allowed' });
   if (!KEY) return send(503, { error: 'AI is not set up on the server.' });
@@ -122,13 +114,13 @@ http.createServer((req, res) => {
     if (path === 'paper' && !(typeof j.image === 'string' && j.image.length > 100)) return send(400, { error: 'Add a photo first.' });
     j.lang = j.lang === 'bn' ? 'bn' : 'en'; j.role = ['admin', 'manager', 'staff', 'farmer'].includes(j.role) ? j.role : 'staff';
     const ck = crypto.createHash('sha256').update(path + '|' + JSON.stringify([j.q, j.ctx, j.lang, j.role, j.kind, j.image && j.image.length, j.image && j.image.slice(-2000), (j.history || []).slice(-4)])).digest('hex');
-    const hit = cget(ck); if (hit) return send(200, { ...hit, cached: true, left: left(ip) });
-    const no = take(ip, T.units); if (no) return send(429, { error: no, left: left(ip) });
+    const hit = cget(ck); if (hit) return send(200, { ...hit, cached: true, usage: usage(ip) });
+    take(ip, T.units);
     const r = await gemini(T.models, T.sys(j), T.user(j), T.schema, T.max);
-    if (r.err) { refund(ip, T.units); return send(502, { error: r.err, left: left(ip) }); }
+    if (r.err) { refund(ip, T.units); return send(502, { error: r.err, usage: usage(ip) }); }
     const out = { data: r.ok, model: r.model };
     cset(ck, out, T.ttl);
-    console.log(new Date().toISOString(), path, r.model, r.tokens + ' tokens', 'site left', left(ip).site);
-    send(200, { ...out, left: left(ip) });
+    console.log(new Date().toISOString(), path, r.model, r.tokens + ' tokens', 'visitor today', usage(ip).today);
+    send(200, { ...out, usage: usage(ip) });
   });
-}).listen(3000, () => console.log('BloomTracker AI on :3000, models', TEXT[0], VISION[0], 'limits', JSON.stringify(LIM)));
+}).listen(3000, () => console.log('BloomTracker AI on :3000, models', TEXT[0], VISION[0], ));
