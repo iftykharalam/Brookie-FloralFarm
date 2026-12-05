@@ -276,14 +276,14 @@ V.workforce = () => {
   if (tab === 'att') {
     const rows = S.emps.map(e => { const a = day[e.id]; return `<tr><td><b>${esc(e.name)}</b><br><small style="color:var(--mut)">${esc(e.role)}</small></td><td>${a ? a.in + (isLate(a.in) ? ' ' + bd('Late', 'y') : '') : '<span style="color:var(--mut)">Not in</span>'}</td><td>${a && a.out ? a.out : '<span style="color:var(--mut)">-</span>'}</td><td class="n">${!a ? `<button class="btn btn-p btn-sm" data-act="in" data-id="${e.id}">${t('Check in')}</button> <button class="btn btn-g btn-sm" data-act="absent" data-id="${e.id}">Absent</button>` : !a.out ? `<button class="btn btn-g btn-sm" data-act="out" data-id="${e.id}">${t('Check out')}</button>` : bd('Done')}</td></tr>`; }).join('');
     const days = Object.keys(S.att).sort().slice(-30), exp = days.length * S.emps.length, full = sum(days, d => Object.values(S.att[d]).filter(a => a.in && a.out).length);
-    return tb + `<div class="panel"><div class="ph"><h2>Attendance · today ${dshort(TODAY)}</h2><span class="sp"></span>${bd(Object.keys(day).length + ' of ' + S.emps.length + ' present')}</div><div class="tw"><table><tr><th>${t('Name')}</th><th>In</th><th>Out</th><th></th></tr>${rows}</table></div><p class="note">Shift starts at 07:00. After 07:15 counts as late. Complete attendance (in and out) in the last 30 days: ${(full / exp * 100).toFixed(0)}%. Staff see only this page, so pay and personal details stay private.</p></div>`;
+    return tb + `<div class="panel"><div class="ph"><h2>Attendance · today ${dshort(TODAY)}</h2><span class="sp"></span><button class="btn btn-p btn-sm" data-act="scan" type="button">${t('Scan ID cards')}</button> ${bd(Object.keys(day).length + ' of ' + S.emps.length + ' present')}</div><div class="tw"><table><tr><th>${t('Name')}</th><th>In</th><th>Out</th><th></th></tr>${rows}</table></div><p class="note">Shift starts at 07:00. After 07:15 counts as late. Complete attendance (in and out) in the last 30 days: ${(full / exp * 100).toFixed(0)}%. Staff see only this page, so pay and personal details stay private.</p></div>`;
   }
   if (tab === 'lab') {
     const rows = S.labour.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 40).map(l => `<tr><td>${dshort(l.date)}</td><td><b>${esc(l.name)}</b></td><td>${esc(l.task)}</td><td class="n">${l.days}</td>${m ? `<td class="n">${tk(l.rate)}</td><td class="n">${tk(l.days * l.rate)}</td><td>${l.paid ? bd('Paid') : `<button class="btn btn-sm btn-r" data-act="paylab" data-id="${l.id}">Pay now</button>`}</td>` : ''}</tr>`).join('');
     return tb + `<div class="panel"><div class="ph"><h2>Temporary and day labour</h2><span class="sp"></span><button class="btn btn-p btn-sm" data-act="addlab">+ Add day labourer</button></div><div class="tw"><table><tr><th>${t('Date')}</th><th>Worker</th><th>Task</th><th class="n">Days</th>${m ? '<th class="n">Daily wage</th><th class="n">Total</th><th>Status</th>' : ''}</tr>${rows}</table></div></div>`;
   }
   if (tab === 'emp') {
-    return tb + `<div class="panel"><div class="ph"><h2>Employees</h2><span class="sp"></span><button class="btn btn-p btn-sm" data-act="addemp">+ Add employee</button></div><div class="tw"><table><tr><th>ID</th><th>${t('Name')}</th><th>Role</th><th>Type</th><th class="n">Monthly salary</th><th>Phone</th></tr>${S.emps.map(e => `<tr><td>${e.id}</td><td><b>${esc(e.name)}</b></td><td>${esc(e.role)}</td><td>${bd(e.type, 'k')}</td><td class="n">${tk(e.salary)}</td><td>${esc(e.phone)}</td></tr>`).join('')}</table></div></div>`;
+    return tb + `<div class="panel"><div class="ph"><h2>Employees</h2><span class="sp"></span><button class="btn btn-g btn-sm" data-act="idcards" type="button">${t('ID cards')}</button> <button class="btn btn-p btn-sm" data-act="addemp">+ Add employee</button></div><div class="tw"><table><tr><th>ID</th><th>${t('Name')}</th><th>Role</th><th>Type</th><th class="n">Monthly salary</th><th>Phone</th></tr>${S.emps.map(e => `<tr><td>${e.id}</td><td><b>${esc(e.name)}</b></td><td>${esc(e.role)}</td><td>${bd(e.type, 'k')}</td><td class="n">${tk(e.salary)}</td><td>${esc(e.phone)}</td></tr>`).join('')}</table></div></div>`;
   }
   const mo = TODAY.slice(0, 7), pay = sum(S.emps, e => e.salary), lab = sum(S.labour.filter(l => l.date.startsWith(mo)), l => l.days * l.rate), unp = sum(S.labour.filter(l => !l.paid), l => l.days * l.rate);
   return tb + `<div class="cards c3"><div class="stat"><small>Monthly salaries</small><b>${tk(pay)}</b><em>${S.emps.length} employees</em></div><div class="stat"><small>Day-labour wages this month</small><b>${tk(lab)}</b><em>${S.labour.filter(l => l.date.startsWith(mo)).length} entries</em></div><div class="stat ${unp ? 'warn' : ''}"><small>Wages not yet paid</small><b>${tk(unp)}</b><em>${S.labour.filter(l => !l.paid).length} day-labour entries</em></div></div><div class="panel"><div class="ph"><h2>Wage records</h2></div><p class="note" style="margin:0 0 10px">Every wage is written down with a date, task and status, so a worker can always see what they are owed.</p>${hbars(Object.entries(S.labour.filter(l => l.date.startsWith(mo)).reduce((a, l) => (a[l.name] = (a[l.name] || 0) + l.days * l.rate, a), {})).sort((a, b) => b[1] - a[1]), tk)}</div>`;
@@ -494,5 +494,134 @@ document.addEventListener('keydown', e => {
   if ((mod && e.key.toLowerCase() === 'k') || (!typing && !mod && e.key === '/')) { e.preventDefault(); openPalette(); }
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+/* Attendance by QR. Workers do not need a phone: a supervisor scans the QR code on each ID card.
+   After every scan the worker's details appear, and the camera keeps scanning for the next card. */
+(function () {
+  var PREFIX = 'BT:', loaded = {};
+  var load = function (src) { return loaded[src] || (loaded[src] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error(src)); }; document.head.append(s); })); };
+  var initials = function (n) { return String(n).split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); };
+  var X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var STAR = '<svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true"><g fill="#fff">' + [0, 60, 120, 180, 240, 300].map(function (a) { return '<ellipse cy="-6" rx="3" ry="6" transform="rotate(' + a + ')"/>'; }).join('') + '</g></svg>';
+
+  /* ---------- ID cards ---------- */
+  function qrSvg(text) {
+    return load('qrgen.js?v=1').then(function () {
+      var m = BTQR.matrix(text, 'M'), s = m.size, q = 2, p = '';
+      for (var r = 0; r < s; r++) for (var c = 0; c < s; c++) if (m.get(r, c)) p += 'M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z';
+      return '<svg viewBox="0 0 ' + (s + q * 2) + ' ' + (s + q * 2) + '" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="' + p + '" fill="#111"/></svg>';
+    });
+  }
+  function card(e, qr) {
+    return '<div class="idc"><div><div class="idc-b">' + STAR + 'BloomTracker</div><h3>' + esc(e.name) + '</h3><div class="role">' + esc(e.role) + '</div><span class="idn">' + esc(e.id) + '</span></div><div class="idc-q">' + qr + '</div><div class="idc-f">' + esc(t('Scan the QR code to mark attendance')) + '</div></div>';
+  }
+  function openCards(id) {
+    var list = id ? S.emps.filter(function (e) { return e.id === id; }) : S.emps;
+    var ov = document.createElement('div'); ov.className = 'idov';
+    ov.innerHTML = '<div class="idov-top"><h2>' + t('ID cards') + '</h2><span class="sp"></span><button class="btn btn-p btn-sm" data-pr type="button">' + t('Print') + '</button><button class="scan-x" data-x type="button" aria-label="' + t('Close') + '">' + X + '</button></div><div class="idgrid"></div>';
+    document.body.append(ov);
+    Promise.all(list.map(function (e) { return qrSvg(PREFIX + e.id); })).then(function (qs) {
+      $('.idgrid', ov).innerHTML = list.map(function (e, i) { return card(e, qs[i]); }).join('');
+      if (lang === 'bn') BrookieI18n.apply(ov);
+    });
+    if (lang === 'bn') BrookieI18n.apply(ov);
+    var close = function () { document.body.classList.remove('printing'); ov.remove(); document.removeEventListener('keydown', esc_); };
+    var esc_ = function (e) { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', esc_);
+    ov.addEventListener('click', function (e) { if (e.target.closest('[data-x]')) close(); if (e.target.closest('[data-pr]')) { document.body.classList.add('printing'); window.print(); setTimeout(function () { document.body.classList.remove('printing'); }, 400); } });
+    return 0;
+  }
+
+  /* ---------- marking attendance ---------- */
+  function minsSince(hhmm) { var p = hhmm.split(':'), n = new Date(); return (n.getHours() * 60 + n.getMinutes()) - (+p[0] * 60 + +p[1]); }
+  function mark(e, mode) {
+    var day = (S.att[TODAY] = S.att[TODAY] || {}), a = day[e.id], now = nowT();
+    var wantOut = mode === 'out' || (mode === 'auto' && a && !a.out && minsSince(a.in) >= 2);
+    if (wantOut) {
+      if (!a) return { kind: 'warn', what: 'Not checked in yet' };
+      if (a.out) return { kind: 'warn', what: 'Already checked out', time: a.out };
+      a.out = now; logA('Checked out ' + e.name + ' (ID card)'); return { kind: 'ok', what: 'Checked out', time: now, changed: 1 };
+    }
+    if (a) return { kind: 'warn', what: a.out ? 'Already checked out' : 'Already checked in', time: a.out || a.in };
+    day[e.id] = { in: now, out: null }; logA('Checked in ' + e.name + ' (ID card)');
+    return { kind: 'ok', what: 'Checked in', time: now, late: isLate(now), changed: 1 };
+  }
+
+  /* ---------- scanner ---------- */
+  function openScanner() {
+    if ($('.scan')) return 0;
+    var sc = document.createElement('div'); sc.className = 'scan';
+    sc.innerHTML = '<div class="scan-top"><button class="scan-x" data-x type="button" aria-label="' + t('Close') + '">' + X + '</button><h2>' + t('Scan attendance') + '</h2><span class="sp"></span><div class="seg"><button data-m="auto" class="on" type="button">' + t('Auto') + '</button><button data-m="in" type="button">' + t('Check in') + '</button><button data-m="out" type="button">' + t('Check out') + '</button></div></div>' +
+      '<div class="scan-body"><div class="scan-l"><div class="sview"><video playsinline muted></video><div class="sframe"><i></i><i></i><i></i><i></i><u></u></div><div class="sres" hidden></div><div class="serr" hidden></div></div>' +
+      '<p class="shint">' + t('Point the camera at a worker ID card. Scanning keeps going, so scan the next card right away.') + '</p>' +
+      '<button class="slink" data-sim type="button">' + t('No camera? Try a sample scan') + '</button>' +
+      '<div class="sfall" hidden><div class="sman"><input type="text" placeholder="' + esc(t('Type an ID, for example E101')) + '" autocomplete="off" autocapitalize="characters"><button class="btn btn-p btn-sm" data-go type="button">' + t('Mark') + '</button></div><p class="shint" style="margin:0">' + t('Or tap a worker to simulate a scan') + '</p><div class="chips">' +
+      S.emps.map(function (e) { return '<button class="schip" data-id="' + e.id + '" type="button"><span class="sav">' + initials(e.name) + '</span>' + esc(e.name) + '</button>'; }).join('') + '</div></div></div>' +
+      '<div class="scan-r"><div class="scount"><b></b><span>' + t('present today') + '</span></div><div class="sfeed"><p class="sempty">' + t('Scanned cards will show here.') + '</p></div></div></div>';
+    document.body.append(sc); document.documentElement.classList.add('noscroll');
+    if (lang === 'bn') BrookieI18n.apply(sc);
+    var $v = $('video', sc), view = $('.sview', sc), res = $('.sres', sc), err = $('.serr', sc), feed = $('.sfeed', sc), fall = $('.sfall', sc);
+    var mode = 'auto', stream = null, run = false, det = null, last = { c: '', at: 0 }, changed = 0, busy = false, tick = 0, hideT = 0, flashT = 0, audio = null;
+    try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
+    var counter = function () { $('.scount b', sc).textContent = Object.keys(S.att[TODAY] || {}).length + ' / ' + S.emps.length; }; counter();
+    var beep = function (k) {
+      try { if (!audio) return; var o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = k === 'ok' ? 880 : k === 'warn' ? 520 : 220; g.gain.value = .08; o.connect(g); g.connect(audio.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .16); o.stop(audio.currentTime + .17); } catch (e) { }
+      if (navigator.vibrate) navigator.vibrate(k === 'ok' ? 40 : [60, 40, 60]);
+    };
+    function show(kind, e, text, time, extra) {
+      clearTimeout(hideT); clearTimeout(flashT);
+      var nm = e ? esc(e.name) : esc(text), sub = e ? esc(e.role) + ' · ' + esc(e.id) : '', st = e ? esc(t(text)) + (time ? '<br><small>' + esc(time) + '</small>' : '') : '';
+      res.className = 'sres ' + kind; res.hidden = false; res.innerHTML = '<span class="sav">' + (e ? initials(e.name) : '!') + '</span><div><b>' + nm + '</b><small>' + sub + (extra ? ' · ' + esc(t(extra)) : '') + '</small></div>' + (e ? '<div class="st">' + st + '</div>' : '');
+      view.className = 'sview ' + kind; flashT = setTimeout(function () { view.className = 'sview'; }, 700);
+      hideT = setTimeout(function () { res.hidden = true; }, 5500);
+      var emp = $('.sempty', feed); if (emp) emp.remove();
+      var row = document.createElement('div'); row.className = 'sfi ' + kind;
+      row.innerHTML = '<span class="sav">' + (e ? initials(e.name) : '!') + '</span><div><b>' + nm + '</b><small>' + (e ? esc(t(text)) + (extra ? ' · ' + esc(t(extra)) : '') : '') + '</small></div><time>' + esc(time || nowT()) + '</time>';
+      feed.prepend(row); while (feed.children.length > 40) feed.lastChild.remove();
+      beep(kind); counter();
+    }
+    function handle(code, force) {
+      var now = Date.now(); if (!force && code === last.c && now - last.at < 2800) { last.at = now; return; } last = { c: code, at: now };
+      var id = String(code).trim(), ok = id.indexOf(PREFIX) === 0; id = ok ? id.slice(PREFIX.length) : id;
+      var e = S.emps.find(function (x) { return x.id.toLowerCase() === id.toLowerCase(); });
+      if (!e) { show('bad', null, ok ? 'Unknown ID' : 'Not a BloomTracker ID card'); return; }
+      var r = mark(e, mode); if (r.changed) changed = 1;
+      show(r.kind, e, r.what, r.time, r.late ? 'Late' : (r.what === 'Checked in' ? 'On time' : ''));
+    }
+    function showErr(msg) { err.hidden = false; err.innerHTML = '<b>' + esc(t(msg)) + '</b>'; fall.hidden = false; $('.slink', sc).hidden = true; }
+    function readFrame() {
+      if (det) return det.detect($v).then(function (r) { return r[0] && r[0].rawValue; });
+      var w = $v.videoWidth; if (!w || !window.jsQR) return Promise.resolve(null);
+      var cv = readFrame.cv || (readFrame.cv = document.createElement('canvas')), k = Math.min(1, 640 / w); cv.width = Math.round(w * k); cv.height = Math.round($v.videoHeight * k);
+      var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage($v, 0, 0, cv.width, cv.height); var d = cx.getImageData(0, 0, cv.width, cv.height), q = jsQR(d.data, d.width, d.height, { inversionAttempts: 'dontInvert' });
+      return Promise.resolve(q && q.data);
+    }
+    function loop() { if (!run) return; requestAnimationFrame(function (ts) { if (!run) return; if (ts - tick > 110 && !busy && $v.readyState >= 2) { tick = ts; busy = true; readFrame().then(function (c) { if (c) handle(c); }).catch(function () { }).then(function () { busy = false; }); } loop(); }); }
+    function start() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showErr(window.isSecureContext ? 'No camera found on this device.' : 'The camera needs a secure (https) page.'); return; }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
+        stream = s; $v.srcObject = s; $v.play().catch(function () { });
+        var ready = Promise.resolve();
+        if ('BarcodeDetector' in window) ready = BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') > -1) det = new BarcodeDetector({ formats: ['qr_code'] }); }).catch(function () { });
+        return ready.then(function () { return det || load('jsqr.js?v=1'); });
+      }).then(function () { if (stream) { run = true; loop(); } }).catch(function (e) { showErr(e && e.name === 'NotAllowedError' ? 'Camera permission is blocked. Allow the camera in your browser settings, or use a sample scan.' : 'No camera found on this device.'); });
+    }
+    function close() { run = false; clearTimeout(hideT); clearTimeout(flashT); if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); try { audio && audio.close(); } catch (e) { } sc.remove(); document.documentElement.classList.remove('noscroll'); document.removeEventListener('keydown', onKey); if (changed) render(); }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    sc.addEventListener('click', function (e) {
+      var b;
+      if (e.target.closest('[data-x]')) close();
+      else if ((b = e.target.closest('[data-m]'))) { mode = b.dataset.m; $$('.seg button', sc).forEach(function (x) { x.classList.toggle('on', x === b); }); }
+      else if (e.target.closest('[data-sim]')) { fall.hidden = !fall.hidden; }
+      else if ((b = e.target.closest('.schip'))) handle(PREFIX + b.dataset.id, true);
+      else if (e.target.closest('[data-go]')) { var i = $('input', sc); if (i.value.trim()) { handle(PREFIX + i.value.trim(), true); i.value = ''; } }
+    });
+    $('input', sc).addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('[data-go]', sc).click(); } });
+    start();
+    return 0;
+  }
+  ACT.scan = openScanner; ACT.idcards = function () { return openCards(); }; ACT.idcard = function (id) { return openCards(id); };
+})();
+
 render(true);
 })();
