@@ -1,4 +1,4 @@
-/* Bangla for Brookie. Exact English text -> Bangla. Names of people and businesses in the sample data stay as they are. */
+/* Bangla for Brookie. Rule: Bangladeshi standard Bangla only (Bangla Academy spelling and Bangladeshi usage, no West Bengal forms), plain everyday wording, one word per meaning (হিসাব, বিক্রি, বাকি, মজুরি, হাজিরা, ফুল তোলা). Exact English text -> Bangla. Names of people and businesses in the sample data stay as they are. */
 BrookieI18n.add({
 /* ---- landing ---- */
 'Problem': 'সমস্যা', 'SDG 8.3': 'এসডিজি 8.3', 'Features': 'ফিচার', 'Roadmap': 'পরিকল্পনা', 'Open demo': 'ডেমো খুলুন',
