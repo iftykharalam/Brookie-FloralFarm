@@ -143,7 +143,7 @@ Wage records for employees and day labourers, showing what has been paid and wha
 
 ## 6. QR attendance and ID cards
 
-Workers do not need a phone. Each worker gets a printed ID card with a QR code, and one supervisor phone scans everyone.
+Workers do not need a phone. Each worker gets a printed ID card with their profile picture and a QR code, and one supervisor phone or a wall tablet scans everyone. Every worker has an illustrated profile picture, drawn automatically, that appears on their card, in the attendance list and on every scan.
 
 ### Print the ID cards
 
@@ -157,12 +157,16 @@ Workers do not need a phone. Each worker gets a printed ID card with a QR code, 
 1. Go to **Workforce → Attendance** and tap **Scan ID cards**.
 2. Allow camera access when the browser asks.
 3. Choose a mode at the top:
-   - **Auto:** the first scan of the day checks a worker in. A scan at least 2 minutes later checks them out, so a double scan by mistake does not check them out.
+   - **Auto:** the first scan of the day checks a worker in. Their next scan checks them out, but only **one hour or more after check-in**.
    - **Check in:** every scan is a check-in.
    - **Check out:** every scan is a check-out.
-4. Hold each card inside the pink frame. A beep and a green flash confirm the scan, with the worker's name and time.
+4. Hold each card inside the pink frame. A soft chime and a green flash confirm the scan. A result card shows the worker's **profile picture**, name, role and ID, the check-in time, **On time** or **Late by** how long, and this month's days present and late arrivals. At check-out it also shows the hours worked.
 5. Scanning keeps going, so hold up the next card right away. The list under the camera shows every scan, and the counter shows how many are present.
 6. Tap **X** (or press **Esc**) to close. The attendance list updates.
+
+**One-hour check-out lock:** after a worker checks in, a countdown starts (**Check-out opens in 59:59**). Until it ends, scanning their card again does not check them out; the card shows *Too early to check out* with the time left. Scanning carries on for everyone else. When the hour is up, the countdown changes to **Can check out now**. A manager can still use the **Check out** button on the attendance list for an early leave.
+
+**Sounds:** a rising chime for check-in, a falling chime for check-out, two soft notes for "already done or too early", and a low tone for an unknown card. Phones also vibrate.
 
 **Switch camera:** tap the round camera button at the top right to swap between the back and front camera. The app remembers your choice next time.
 
@@ -171,7 +175,7 @@ Workers do not need a phone. Each worker gets a printed ID card with a QR code, 
 | Colour | Meaning |
 |---|---|
 | Green | Checked in or checked out |
-| Yellow | Already checked in or out, or not checked in yet. Nothing changed. |
+| Yellow | Already checked in or out, too early to check out, or not checked in yet. Nothing changed. |
 | Red | Unknown ID, or not a BloomTracker card |
 
 ### My ID card (on your own phone)

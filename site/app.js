@@ -174,6 +174,7 @@ function hbars(rows, fmtv = fmt, cls = '') {
   return rows.length ? `<div class="bars">${rows.map(r => `<div class="b ${cls}"><span>${esc(r[0])}</span><span class="t"><i style="width:${Math.max(2, r[1] / max * 100)}%"></i></span><b>${fmtv(r[1])}</b></div>`).join('')}</div>` : '<div class="empty">No data yet</div>';
 }
 const ART = `<svg class="art" viewBox="0 0 150 110" aria-hidden="true"><g stroke="var(--leaf)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"><path d="M75 110C75 80 70 62 58 44"/><path d="M75 110C76 76 90 58 110 40"/><path d="M75 110C74 84 74 62 76 30"/></g><g transform="translate(58 38)" fill="var(--rose)"><ellipse cy="-13" rx="8" ry="13"/><ellipse cy="-13" rx="8" ry="13" transform="rotate(72)"/><ellipse cy="-13" rx="8" ry="13" transform="rotate(144)"/><ellipse cy="-13" rx="8" ry="13" transform="rotate(216)"/><ellipse cy="-13" rx="8" ry="13" transform="rotate(288)"/><circle r="5" fill="#d19a2e"/></g><g transform="translate(112 34)" fill="var(--rose)" opacity=".6"><ellipse cy="-10" rx="6" ry="10"/><ellipse cy="-10" rx="6" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="6" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="6" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="6" ry="10" transform="rotate(288)"/><circle r="4" fill="#d19a2e"/></g><g transform="translate(76 22)" fill="var(--gold)"><ellipse cy="-11" rx="7" ry="11"/><ellipse cy="-11" rx="7" ry="11" transform="rotate(72)"/><ellipse cy="-11" rx="7" ry="11" transform="rotate(144)"/><ellipse cy="-11" rx="7" ry="11" transform="rotate(216)"/><ellipse cy="-11" rx="7" ry="11" transform="rotate(288)"/><circle r="4" fill="#fff" opacity=".8"/></g></svg>`;
+const av = (e, c = '') => `<span class="av ${c}">${window.BTavatar ? BTavatar(e) : ''}</span>`;
 const bd = (txt, c = '') => `<span class="bd ${c}">${esc(txt)}</span>`;
 const ST = { Pending: 'y', Dispatched: 'b', Delivered: '', Cancelled: 'k' };
 
@@ -240,7 +241,7 @@ V.myid = () => {
   const days = Object.keys(S.att).sort().slice(-7).reverse();
   const rows = days.map(d => { const x = S.att[d][id]; return `<tr><td>${dshort(d)}</td><td>${x ? x.in : '<span style="color:var(--mut)">' + t('Absent') + '</span>'}</td><td>${x && x.out ? x.out : '-'}</td><td>${x ? (isLate(x.in) ? bd(t('Late'), 'y') : bd(t('On time'), 'g')) : ''}</td></tr>`; }).join('');
   return `<div class="myid">
-   <div class="panel myid-c"><div class="idc idc-lg"><div><div class="idc-b">BloomTracker</div><h3>${esc(e.name)}</h3><div class="role">${esc(e.role)}</div><span class="idn">${esc(e.id)}</span></div><div class="idc-q" data-qr="BT:${esc(e.id)}"></div><div class="idc-f">${t('Scan the QR code to mark attendance')}</div></div>
+   <div class="panel myid-c"><div class="idc idc-lg"><div><div class="idc-b">BloomTracker</div>${av(e, 'idc-ph')}<h3>${esc(e.name)}</h3><div class="role">${esc(e.role)}</div><span class="idn">${esc(e.id)}</span></div><div class="idc-q" data-qr="BT:${esc(e.id)}"></div><div class="idc-f">${t('Scan the QR code to mark attendance')}</div></div>
     <p class="myid-h">${t('Show this code to the attendance tablet or the supervisor\'s phone. Turn your screen brightness up.')}</p>
     <div class="row" style="gap:8px;justify-content:center"><button class="btn btn-p btn-sm" data-act="idcard" data-id="${esc(e.id)}" type="button">${t('Print my card')}</button></div></div>
    <div class="panel"><div class="ph"><h2>${t('Today')}</h2></div><p class="myid-st"><b>${t(st)}</b></p>
@@ -293,7 +294,7 @@ V.workforce = () => {
   const tab = tabs.workforce || 'att', day = S.att[TODAY] || {}, m = money();
   const tb = `<div class="tabs">${[['att', 'Attendance'], ['lab', 'Day labour'], ['emp', 'Employees'], ['wage', 'Wages']].filter(x => m || x[0] === 'att' || x[0] === 'lab').map(x => `<button data-tab="workforce:${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
   if (tab === 'att') {
-    const rows = S.emps.map(e => { const a = day[e.id]; return `<tr><td><b>${esc(e.name)}</b><br><small style="color:var(--mut)">${esc(e.role)}</small></td><td>${a ? a.in + (isLate(a.in) ? ' ' + bd('Late', 'y') : '') : '<span style="color:var(--mut)">Not in</span>'}</td><td>${a && a.out ? a.out : '<span style="color:var(--mut)">-</span>'}</td><td class="n">${!a ? `<button class="btn btn-p btn-sm" data-act="in" data-id="${e.id}">${t('Check in')}</button> <button class="btn btn-g btn-sm" data-act="absent" data-id="${e.id}">Absent</button>` : !a.out ? `<button class="btn btn-g btn-sm" data-act="out" data-id="${e.id}">${t('Check out')}</button>` : bd('Done')}</td></tr>`; }).join('');
+    const rows = S.emps.map(e => { const a = day[e.id]; return `<tr><td><div class="who">${av(e)}<div><b>${esc(e.name)}</b><br><small style="color:var(--mut)">${esc(e.role)}</small></div></div></td><td>${a ? a.in + (isLate(a.in) ? ' ' + bd('Late', 'y') : '') : '<span style="color:var(--mut)">Not in</span>'}</td><td>${a && a.out ? a.out : '<span style="color:var(--mut)">-</span>'}</td><td class="n">${!a ? `<button class="btn btn-p btn-sm" data-act="in" data-id="${e.id}">${t('Check in')}</button> <button class="btn btn-g btn-sm" data-act="absent" data-id="${e.id}">Absent</button>` : !a.out ? `<button class="btn btn-g btn-sm" data-act="out" data-id="${e.id}">${t('Check out')}</button>` : bd('Done')}</td></tr>`; }).join('');
     const days = Object.keys(S.att).sort().slice(-30), exp = days.length * S.emps.length, full = sum(days, d => Object.values(S.att[d]).filter(a => a.in && a.out).length);
     return tb + `<div class="panel"><div class="ph"><h2>Attendance · today ${dshort(TODAY)}</h2><span class="sp"></span><button class="btn btn-p btn-sm" data-act="scan" type="button">${t('Scan ID cards')}</button> ${bd(Object.keys(day).length + ' of ' + S.emps.length + ' present')}</div><div class="tw"><table><tr><th>${t('Name')}</th><th>In</th><th>Out</th><th></th></tr>${rows}</table></div><p class="note">Shift starts at 07:00. After 07:15 counts as late. Complete attendance (in and out) in the last 30 days: ${(full / exp * 100).toFixed(0)}%. Staff see only this page, so pay and personal details stay private.</p></div>`;
   }
@@ -302,7 +303,7 @@ V.workforce = () => {
     return tb + `<div class="panel"><div class="ph"><h2>Temporary and day labour</h2><span class="sp"></span><button class="btn btn-p btn-sm" data-act="addlab">+ Add day labourer</button></div><div class="tw"><table><tr><th>${t('Date')}</th><th>Worker</th><th>Task</th><th class="n">Days</th>${m ? '<th class="n">Daily wage</th><th class="n">Total</th><th>Status</th>' : ''}</tr>${rows}</table></div></div>`;
   }
   if (tab === 'emp') {
-    return tb + `<div class="panel"><div class="ph"><h2>Employees</h2><span class="sp"></span><button class="btn btn-g btn-sm" data-act="idcards" type="button">${t('ID cards')}</button> <button class="btn btn-p btn-sm" data-act="addemp">+ Add employee</button></div><div class="tw"><table><tr><th>ID</th><th>${t('Name')}</th><th>Role</th><th>Type</th><th class="n">Monthly salary</th><th>Phone</th></tr>${S.emps.map(e => `<tr><td>${e.id}</td><td><b>${esc(e.name)}</b></td><td>${esc(e.role)}</td><td>${bd(e.type, 'k')}</td><td class="n">${tk(e.salary)}</td><td>${esc(e.phone)}</td></tr>`).join('')}</table></div></div>`;
+    return tb + `<div class="panel"><div class="ph"><h2>Employees</h2><span class="sp"></span><button class="btn btn-g btn-sm" data-act="idcards" type="button">${t('ID cards')}</button> <button class="btn btn-p btn-sm" data-act="addemp">+ Add employee</button></div><div class="tw"><table><tr><th>ID</th><th>${t('Name')}</th><th>Role</th><th>Type</th><th class="n">Monthly salary</th><th>Phone</th></tr>${S.emps.map(e => `<tr><td>${e.id}</td><td><div class="who">${av(e)}<b>${esc(e.name)}</b></div></td><td>${esc(e.role)}</td><td>${bd(e.type, 'k')}</td><td class="n">${tk(e.salary)}</td><td>${esc(e.phone)}</td></tr>`).join('')}</table></div></div>`;
   }
   const mo = TODAY.slice(0, 7), pay = sum(S.emps, e => e.salary), lab = sum(S.labour.filter(l => l.date.startsWith(mo)), l => l.days * l.rate), unp = sum(S.labour.filter(l => !l.paid), l => l.days * l.rate);
   return tb + `<div class="cards c3"><div class="stat"><small>Monthly salaries</small><b>${tk(pay)}</b><em>${S.emps.length} employees</em></div><div class="stat"><small>Day-labour wages this month</small><b>${tk(lab)}</b><em>${S.labour.filter(l => l.date.startsWith(mo)).length} entries</em></div><div class="stat ${unp ? 'warn' : ''}"><small>Wages not yet paid</small><b>${tk(unp)}</b><em>${S.labour.filter(l => !l.paid).length} day-labour entries</em></div></div><div class="panel"><div class="ph"><h2>Wage records</h2></div><p class="note" style="margin:0 0 10px">Every wage is written down with a date, task and status, so a worker can always see what they are owed.</p>${hbars(Object.entries(S.labour.filter(l => l.date.startsWith(mo)).reduce((a, l) => (a[l.name] = (a[l.name] || 0) + l.days * l.rate, a), {})).sort((a, b) => b[1] - a[1]), tk)}</div>`;
@@ -549,7 +550,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     });
   }
   function card(e, qr) {
-    return '<div class="idc"><div><div class="idc-b">' + STAR + 'BloomTracker</div><h3>' + esc(e.name) + '</h3><div class="role">' + esc(e.role) + '</div><span class="idn">' + esc(e.id) + '</span></div><div class="idc-q">' + qr + '</div><div class="idc-f">' + esc(t('Scan the QR code to mark attendance')) + '</div></div>';
+    return '<div class="idc"><div><div class="idc-b">' + STAR + 'BloomTracker</div><span class="av idc-ph">' + window.BTavatar(e) + '</span><h3>' + esc(e.name) + '</h3><div class="role">' + esc(e.role) + '</div><span class="idn">' + esc(e.id) + '</span></div><div class="idc-q">' + qr + '</div><div class="idc-f">' + esc(t('Scan the QR code to mark attendance')) + '</div></div>';
   }
   function openCards(id) {
     var list = id ? S.emps.filter(function (e) { return e.id === id; }) : S.emps;
@@ -569,18 +570,46 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
   }
 
   /* ---------- marking attendance ---------- */
-  function minsSince(hhmm) { var p = hhmm.split(':'), n = new Date(); return (n.getHours() * 60 + n.getMinutes()) - (+p[0] * 60 + +p[1]); }
+  var LOCK = 60 * 60e3; /* after check-in, the card cannot check out for one hour */
+  function inAt(a) { if (a.at) return a.at; var p = a.in.split(':'), d = new Date(); d.setHours(+p[0], +p[1], 0, 0); return +d; }
   function mark(e, mode) {
     var day = (S.att[TODAY] = S.att[TODAY] || {}), a = day[e.id], now = nowT();
-    var wantOut = mode === 'out' || (mode === 'auto' && a && !a.out && minsSince(a.in) >= 2);
+    var wantOut = mode === 'out' || (mode === 'auto' && a && !a.out);
     if (wantOut) {
       if (!a) return { kind: 'warn', what: 'Not checked in yet' };
-      if (a.out) return { kind: 'warn', what: 'Already checked out', time: a.out };
-      a.out = now; logA('Checked out ' + e.name + ' (ID card)'); return { kind: 'ok', what: 'Checked out', time: now, changed: 1 };
+      if (a.out) return { kind: 'warn', what: 'Already checked out', time: a.out, a: a };
+      var open = inAt(a) + LOCK;
+      if (Date.now() < open) return { kind: 'warn', what: 'Too early to check out', time: a.in, a: a, lock: open };
+      a.out = now; logA('Checked out ' + e.name + ' (ID card)'); return { kind: 'ok', what: 'Checked out', time: now, changed: 1, a: a, out: 1 };
     }
-    if (a) return { kind: 'warn', what: a.out ? 'Already checked out' : 'Already checked in', time: a.out || a.in };
-    day[e.id] = { in: now, out: null }; logA('Checked in ' + e.name + ' (ID card)');
-    return { kind: 'ok', what: 'Checked in', time: now, late: isLate(now), changed: 1 };
+    if (a) return { kind: 'warn', what: a.out ? 'Already checked out' : 'Already checked in', time: a.out || a.in, a: a, lock: a.out ? 0 : inAt(a) + LOCK };
+    a = day[e.id] = { in: now, out: null, at: Date.now() }; logA('Checked in ' + e.name + ' (ID card)');
+    return { kind: 'ok', what: 'Checked in', time: now, changed: 1, a: a, lock: a.at + LOCK };
+  }
+  var mins = function (hm) { var p = String(hm).split(':'); return +p[0] * 60 + +p[1]; };
+  var dur = function (m) { m = Math.max(0, Math.round(m)); return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' m'; };
+  var left = function (ms) { var x = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60), sec = x % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0'); };
+  function monthStats(e) {
+    var m0 = TODAY.slice(0, 7), ds = Object.keys(S.att).filter(function (d) { return d.slice(0, 7) === m0 && S.att[d][e.id]; });
+    return { present: ds.length, late: ds.filter(function (d) { return isLate(S.att[d][e.id].in); }).length };
+  }
+  function lockChip(at) { return '<span class="sc-lock" data-lock="' + at + '">' + t('Check-out opens in') + ' <b>' + left(at - Date.now()) + '</b></span>'; }
+  /* the big result card: photo, name, role, status, times and this month */
+  function resultCard(kind, e, r, K) {
+    if (!e) return '<div class="rc-p rc-x">!</div><div class="rc-m"><b class="rc-n">' + esc(t(r.what)) + '</b><p class="rc-s">' + esc(t('Please ask the supervisor.')) + '</p></div>';
+    var a = r.a, h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', ms = monthStats(e), c = [];
+    if (a) {
+      c.push('<span>' + t('In') + ' <b>' + esc(a.in) + '</b></span>');
+      var lm = mins(a.in) - mins('07:00');
+      c.push(isLate(a.in) ? '<span class="late">' + t('Late by') + ' <b>' + (lm >= 60 ? dur(lm) : lm + ' min') + '</b></span>' : '<span class="good">' + t('On time') + '</span>');
+      if (a.out) { c.push('<span>' + t('Out') + ' <b>' + esc(a.out) + '</b></span>'); c.push('<span>' + t('Worked') + ' <b>' + dur(mins(a.out) - mins(a.in)) + '</b></span>'); }
+    }
+    if (r.lock && r.lock > Date.now()) c.push(lockChip(r.lock));
+    c.push('<span>' + t('This month') + ' <b>' + ms.present + ' ' + t('days') + '</b>' + (ms.late ? ' · ' + ms.late + ' ' + t('late') : '') + '</span>');
+    var hi = r.out ? 'Goodbye' : r.what === 'Checked in' ? g : '';
+    return '<div class="rc-p">' + window.BTavatar(e) + '<i class="rc-k">' + (kind === 'ok' ? '<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 7v6M12 16.5v.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>') + '</i></div>' +
+      '<div class="rc-m">' + (hi ? '<small class="rc-h">' + esc(t(hi)) + '</small>' : '') + '<b class="rc-n">' + esc(e.name) + '</b><small class="rc-r">' + esc(e.role) + ' · ' + esc(e.id) + '</small>' +
+      '<p class="rc-s">' + esc(t(r.what)) + (r.time ? ' · ' + esc(r.time) : '') + '</p><div class="rc-c">' + c.join('') + '</div></div>';
   }
 
   /* ---------- scanner ---------- */
@@ -589,48 +618,59 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     var K = !!(opt && opt.kiosk);
     var sc = document.createElement('div'); sc.className = 'scan' + (K ? ' kiosk' : '');
     sc.innerHTML = '<div class="scan-top">' + (K ? '<div class="k-brand">' + STAR + '<b>BloomTracker</b><span>' + t('Attendance') + '</span></div><span class="sp"></span><div class="k-clock"><b></b><small></small></div><span class="sp"></span><button class="k-exit" data-hold type="button"><i></i>' + t('Hold to exit') + '</button>' : '<button class="scan-x" data-x type="button" aria-label="' + t('Close') + '">' + X + '</button><h2>' + t('Scan attendance') + '</h2><span class="sp"></span>') + '<div class="seg"' + (K ? ' hidden' : '') + '><button data-m="auto" class="on" type="button">' + t('Auto') + '</button><button data-m="in" type="button">' + t('Check in') + '</button><button data-m="out" type="button">' + t('Check out') + '</button></div><button class="scan-x scan-flip" data-flip type="button" hidden aria-label="' + t('Switch camera') + '" title="' + t('Switch camera') + '">' + FLIP + '</button></div>' +
-      '<div class="scan-body"><div class="scan-l"><div class="sview"><video playsinline muted></video><div class="sframe"><i></i><i></i><i></i><i></i><u></u></div><div class="sres" hidden></div><div class="serr" hidden></div></div>' +
+      '<div class="scan-body"><div class="scan-l"><div class="sview"><video playsinline muted></video><div class="sframe"><i></i><i></i><i></i><i></i><u></u></div><div class="serr" hidden></div></div>' + (K ? '' : '<div class="rcard" hidden></div>') +
       '<p class="shint">' + t(K ? 'Hold your ID card up to the camera.' : 'Point the camera at a worker ID card. Scanning keeps going, so scan the next card right away.') + '</p>' +
       '<button class="slink" data-sim type="button">' + t('No camera? Try a sample scan') + '</button>' +
       '<div class="sfall" hidden><div class="sman"><input type="text" placeholder="' + esc(t('Type an ID, for example E101')) + '" autocomplete="off" autocapitalize="characters"><button class="btn btn-p btn-sm" data-go type="button">' + t('Mark') + '</button></div><p class="shint" style="margin:0">' + t('Or tap a worker to simulate a scan') + '</p><div class="chips">' +
-      S.emps.map(function (e) { return '<button class="schip" data-id="' + e.id + '" type="button"><span class="sav">' + initials(e.name) + '</span>' + esc(e.name) + '</button>'; }).join('') + '</div></div></div>' +
-      '<div class="scan-r">' + (K ? '<div class="k-hello" hidden></div>' : '') + '<div class="scount"><b></b><span>' + t('present today') + '</span></div><div class="sfeed"><p class="sempty">' + t('Scanned cards will show here.') + '</p></div></div></div>';
+      S.emps.map(function (e) { return '<button class="schip" data-id="' + e.id + '" type="button"><span class="sav av">' + window.BTavatar(e) + '</span>' + esc(e.name) + '</button>'; }).join('') + '</div></div></div>' +
+      '<div class="scan-r">' + (K ? '<div class="rcard" hidden></div>' : '') + '<div class="scount"><b></b><span>' + t('present today') + '</span></div><div class="sfeed"><p class="sempty">' + t('Scanned cards will show here.') + '</p></div></div></div>';
     document.body.append(sc); document.documentElement.classList.add('noscroll');
     if (lang === 'bn') BrookieI18n.apply(sc);
-    var $v = $('video', sc), view = $('.sview', sc), res = $('.sres', sc), err = $('.serr', sc), feed = $('.sfeed', sc), fall = $('.sfall', sc);
+    var $v = $('video', sc), view = $('.sview', sc), res = $('.rcard', sc), err = $('.serr', sc), feed = $('.sfeed', sc), fall = $('.sfall', sc);
     var facing = localStorage.getItem('bt-cam') === 'user' ? 'user' : 'environment', flipB = $('[data-flip]', sc);
     var mode = 'auto', stream = null, run = false, det = null, last = { c: '', at: 0 }, changed = 0, busy = false, tick = 0, hideT = 0, flashT = 0, audio = null;
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
     var counter = function () { $('.scount b', sc).textContent = Object.keys(S.att[TODAY] || {}).length + ' / ' + S.emps.length; }; counter();
-    var beep = function (k) {
-      try { if (!audio) return; var o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = k === 'ok' ? 880 : k === 'warn' ? 520 : 220; g.gain.value = .08; o.connect(g); g.connect(audio.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .16); o.stop(audio.currentTime + .17); } catch (e) { }
-      if (navigator.vibrate) navigator.vibrate(k === 'ok' ? 40 : [60, 40, 60]);
+    /* soft chimes: rising for check-in, falling for check-out, two gentle notes for "wait", a low tone for unknown cards */
+    var beep = function (k, out) {
+      try {
+        if (!audio) return; if (audio.state === 'suspended') audio.resume();
+        var t0 = audio.currentTime + .01, bus = audio.createGain(), comp = audio.createDynamicsCompressor(); bus.gain.value = .9; bus.connect(comp); comp.connect(audio.destination);
+        var note = function (f, at, len, vol, type) {
+          [[1, type || 'sine', vol], [2, 'sine', vol * .18], [3, 'sine', vol * .06]].forEach(function (h) {
+            var o = audio.createOscillator(), g = audio.createGain(); o.type = h[1]; o.frequency.value = f * h[0];
+            g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(h[2], t0 + at + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + len);
+            o.connect(g); g.connect(bus); o.start(t0 + at); o.stop(t0 + at + len + .05);
+          });
+        };
+        if (k === 'ok' && !out) { note(784, 0, .45, .16); note(988, .09, .45, .14); note(1319, .18, .7, .13); }
+        else if (k === 'ok') { note(1319, 0, .4, .13); note(988, .1, .4, .14); note(784, .2, .7, .15); }
+        else if (k === 'warn') { note(660, 0, .25, .12, 'triangle'); note(660, .2, .35, .12, 'triangle'); }
+        else { note(196, 0, .5, .2, 'triangle'); note(185, .14, .55, .16, 'triangle'); }
+      } catch (e) { }
+      if (navigator.vibrate) navigator.vibrate(k === 'ok' ? 35 : k === 'warn' ? [40, 60, 40] : [90, 50, 90]);
     };
-    function show(kind, e, text, time, extra) {
+    function show(kind, e, r) {
       clearTimeout(hideT); clearTimeout(flashT);
-      var nm = e ? esc(e.name) : esc(text), sub = e ? esc(e.role) + ' · ' + esc(e.id) : '', st = e ? esc(t(text)) + (time ? '<br><small>' + esc(time) + '</small>' : '') : '';
-      res.className = 'sres ' + kind; res.hidden = false; res.innerHTML = '<span class="sav">' + (e ? initials(e.name) : '!') + '</span><div><b>' + nm + '</b><small>' + sub + (extra ? ' · ' + esc(t(extra)) : '') + '</small></div>' + (e ? '<div class="st">' + st + '</div>' : '');
+      res.className = 'rcard ' + kind; res.hidden = false; res.innerHTML = resultCard(kind, e, r, K);
+      res.classList.remove('pop'); void res.offsetWidth; res.classList.add('pop');
       view.className = 'sview ' + kind; flashT = setTimeout(function () { view.className = 'sview'; }, 700);
-      hideT = setTimeout(function () { res.hidden = true; }, 5500);
+      hideT = setTimeout(function () { if (K) res.hidden = true; else res.classList.add('dim'); }, K ? 9000 : 8000);
       var emp = $('.sempty', feed); if (emp) emp.remove();
-      var row = document.createElement('div'); row.className = 'sfi ' + kind;
-      row.innerHTML = '<span class="sav">' + (e ? initials(e.name) : '!') + '</span><div><b>' + nm + '</b><small>' + (e ? esc(t(text)) + (extra ? ' · ' + esc(t(extra)) : '') : '') + '</small></div><time>' + esc(time || nowT()) + '</time>';
+      if (e && r.out) $$('.sfi[data-emp="' + e.id + '"] .sc-lock', feed).forEach(function (x) { x.remove(); });
+      var row = document.createElement('div'); row.className = 'sfi ' + kind; if (e) row.dataset.emp = e.id;
+      row.innerHTML = '<span class="sav av">' + (e ? window.BTavatar(e) : '!') + '</span><div><b>' + esc(e ? e.name : t(r.what)) + '</b><small>' + (e ? esc(t(r.what)) + (r.a && r.what === 'Checked in' ? ' · ' + esc(t(isLate(r.a.in) ? 'Late' : 'On time')) : '') : '') + '</small>' + (r.lock && r.lock > Date.now() && r.what === 'Checked in' ? lockChip(r.lock) : '') + '</div><time>' + esc(r.time && r.what !== 'Too early to check out' ? r.time : nowT()) + '</time>';
       feed.prepend(row); while (feed.children.length > 40) feed.lastChild.remove();
-      beep(kind); counter();
-      if (K) {
-        var hl = $('.k-hello', sc), h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-        hl.className = 'k-hello ' + kind; hl.hidden = false;
-        hl.innerHTML = e ? '<span class="sav">' + initials(e.name) + '</span><div><small>' + esc(t(text === 'Checked out' ? 'Goodbye' : g)) + '</small><b>' + nm + '</b><p>' + esc(t(text)) + (time ? ' · ' + esc(time) : '') + (extra ? ' · ' + esc(t(extra)) : '') + '</p></div>' : '<span class="sav">!</span><div><b>' + nm + '</b><p>' + esc(t('Please ask the supervisor.')) + '</p></div>';
-        clearTimeout(show.k); show.k = setTimeout(function () { hl.hidden = true; }, 5000);
-      }
+      if (lang === 'bn') { BrookieI18n.apply(res); BrookieI18n.apply(row); }
+      beep(kind, r.out); counter();
     }
     function handle(code, force) {
       var now = Date.now(); if (!force && code === last.c && now - last.at < 2800) { last.at = now; return; } last = { c: code, at: now };
       var id = String(code).trim(), ok = id.indexOf(PREFIX) === 0; id = ok ? id.slice(PREFIX.length) : id;
       var e = S.emps.find(function (x) { return x.id.toLowerCase() === id.toLowerCase(); });
-      if (!e) { show('bad', null, ok ? 'Unknown ID' : 'Not a BloomTracker ID card'); return; }
+      if (!e) { show('bad', null, { what: ok ? 'Unknown ID' : 'Not a BloomTracker ID card' }); return; }
       var r = mark(e, mode); if (r.changed) changed = 1;
-      show(r.kind, e, r.what, r.time, r.late ? 'Late' : (r.what === 'Checked in' ? 'On time' : ''));
+      show(r.kind, e, r);
     }
     function showErr(msg) { err.hidden = false; err.innerHTML = '<b>' + esc(t(msg)) + '</b>'; fall.hidden = false; $('.slink', sc).hidden = true; }
     function readFrame() {
@@ -664,11 +704,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
       flipB.classList.remove('spin'); void flipB.offsetWidth; flipB.classList.add('spin');
       cam().catch(function () { facing = facing === 'user' ? 'environment' : 'user'; return cam(); }).catch(function () { }).then(function () { flipB.disabled = false; });
     }
+    var cd = setInterval(function () { $$('[data-lock]', sc).forEach(function (el) { var ms = +el.dataset.lock - Date.now(); if (ms <= 0) { el.className = 'sc-lock open'; el.innerHTML = t('Can check out now'); el.removeAttribute('data-lock'); } else $('b', el).textContent = left(ms); }); }, 1000);
     var clk = 0;
     if (K) { var tickC = function () { var d = new Date(); $('.k-clock b', sc).textContent = d.toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); $('.k-clock small', sc).textContent = d.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }; tickC(); clk = setInterval(tickC, 10000);
       var hb = $('[data-hold]', sc), ht = 0, hs = function (e) { e.preventDefault(); hb.classList.add('on'); ht = setTimeout(function () { role = 'manager'; localStorage.setItem('brookie.role', role); changed = 1; close(); }, 1500); }, he = function () { hb.classList.remove('on'); clearTimeout(ht); };
       hb.addEventListener('pointerdown', hs); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { hb.addEventListener(n, he); }); }
-    function close() { clearInterval(clk); run = false; clearTimeout(hideT); clearTimeout(flashT); if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); try { audio && audio.close(); } catch (e) { } sc.remove(); document.documentElement.classList.remove('noscroll'); document.removeEventListener('keydown', onKey); if (changed) render(); }
+    function close() { clearInterval(clk); clearInterval(cd); run = false; clearTimeout(hideT); clearTimeout(flashT); if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); try { audio && audio.close(); } catch (e) { } sc.remove(); document.documentElement.classList.remove('noscroll'); document.removeEventListener('keydown', onKey); if (changed) render(); }
     function onKey(e) { if (e.key === 'Escape' && !K) close(); }
     document.addEventListener('keydown', onKey);
     sc.addEventListener('click', function (e) {
