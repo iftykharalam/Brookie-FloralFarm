@@ -17,10 +17,13 @@
     setTimeout(function () { requestAnimationFrame(function step(t) { if (t0 === null) t0 = t; var k = clamp((t - t0) / ms, 0, 1); setB(el, ease(k)); if (k < 1) requestAnimationFrame(step); }); }, delay || 0);
   }
   var hero = $('.lily[data-bloom=hero]'); if (hero) bloomTo(hero, 3200, 350);
-  var viewL = $$('.lily[data-bloom=view]');
+  $$('.fl[data-bloom=hero]').forEach(function (f, i) { bloomTo(f, 2600, 1500 + i * 380); });
+  var mobile = innerWidth <= 900;
+  var viewL = $$('.lily[data-bloom=view],.fl[data-bloom=view]');
+  if (mobile) { var sl = $('.story-lily'); if (sl) { sl.setAttribute('data-bloom', 'view'); viewL.push(sl); } }
   if (!('IntersectionObserver' in window) || calm) viewL.forEach(function (l) { setB(l, 1); });
   else {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var l = e.target, i = viewL.indexOf(l); bloomTo(l, 2400, (i % 3) * 260); io.unobserve(l); } }); }, { threshold: .4 });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var l = e.target, i = viewL.indexOf(l); bloomTo(l, 2400, (i % 3) * 220); io.unobserve(l); } }); }, { threshold: .4 });
     viewL.forEach(function (l) { io.observe(l); });
   }
 
@@ -33,7 +36,7 @@
     if (art && !calm) art.style.setProperty('--sy', Math.min(90, y * .1) + 'px');
     if (calm) return;
     lines.forEach(function (el) { var r = el.getBoundingClientRect(), c = (r.top + r.height / 2) / vh; el.style.setProperty('--o', clamp((.94 - c) / .3, 0, 1).toFixed(3)); });
-    if (list) {
+    if (list && !mobile) {
       var f = innerWidth <= 1100 ? .72 : .5, r = list.getBoundingClientRect(), p = clamp((vh * f - r.top) / r.height, 0, 1);
       if (sLily) { setB(sLily, .3 + .7 * ease(clamp(p * 1.3, 0, 1))); sLily.style.setProperty('--rot', (p * 120).toFixed(1) + 'deg'); }
       var best = 0, bd = 1e9; steps.forEach(function (s, i) { var q = s.getBoundingClientRect(), d = Math.abs(q.top + q.height / 2 - vh * f); if (d < bd) { bd = d; best = i; } });

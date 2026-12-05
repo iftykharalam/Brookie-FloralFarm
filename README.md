@@ -21,7 +21,7 @@ docker compose up -d      # then open http://localhost:8140
 Or serve the `site/` folder with any static web server.
 
 ## Tech
-Plain HTML, CSS and JavaScript. Fonts are self-hosted (Bricolage Grotesque, DM Sans, Inter, Noto Sans Bengali). Icons: Solar icon set. Smooth scrolling: Lenis. The SDG 8 tile is a simple redraw; the official SDG icons belong to the United Nations.
+Plain HTML, CSS and JavaScript. Fonts are self-hosted (Bricolage Grotesque, DM Sans, Inter, Noto Sans Bengali). Icons: Solar icon set. Smooth scrolling: Lenis. The SDG 8 icon is the United Nations' artwork (public domain on Wikimedia Commons); this project is not endorsed by the UN. The page uses a lily as its main flower, with gerbera, rose and chrysanthemum drawn as inline SVG.
 
 ## AI tools disclosure
 This project was built with the help of Claude Code (Anthropic) for code, design and copy. The app makes no AI or external API calls at runtime.
