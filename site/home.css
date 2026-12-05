@@ -211,3 +211,12 @@ footer.ft{padding:clamp(80px,9vw,140px) 0 40px;text-align:left;color:var(--mut);
 .imp-f{margin:clamp(48px,6vw,90px) 0 22px;font-size:clamp(20px,2vw,28px);font-weight:600;color:var(--ink)}
 :lang(bn) .imp-h,:lang(bn) .imp-n,:lang(bn) .imp-t{letter-spacing:0}
 @media(max-width:900px){.imp-h{display:none}.imp-r{grid-template-columns:34px minmax(0,1fr);row-gap:10px}.imp-p,.imp-s,.imp-t{grid-column:2}.imp-t{margin-top:4px}}
+/* tiny drifting petals */
+@keyframes floatup{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}12%{opacity:.85}80%{opacity:.5}100%{opacity:0;transform:translate3d(var(--dx),var(--rise,-112svh),0) rotate(var(--r))}}
+.pet.tn{filter:none;animation-name:floatup,sway}
+@keyframes sway{0%,100%{margin-left:0}50%{margin-left:14px}}
+.pet.tn{animation:floatup var(--t) linear var(--d) infinite,sway 5.5s ease-in-out var(--d) infinite}
+.close .drift{z-index:0}.pet.cl{--rise:-620px;bottom:-4%}
+.close .wrap{z-index:1}
+.kp b,.stat b{font-variant-numeric:tabular-nums}
+@media(max-width:560px){.pet.tn:nth-child(3n){display:none}}

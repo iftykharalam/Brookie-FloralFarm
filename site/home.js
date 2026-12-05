@@ -78,6 +78,5 @@
   }
 
   /* numbers count up once */
-  var nums = $('.nums');
-  if (nums && 'IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { BrookieFX.countAll(nums); o.disconnect(); } }, { threshold: .4 }).observe(nums);
+  $$('.kp b').forEach(function (b) { if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { BrookieFX.count(b); o.disconnect(); } }, { threshold: .6 }).observe(b); });
 })();
