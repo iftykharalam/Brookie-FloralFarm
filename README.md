@@ -2,7 +2,7 @@
 
 A clickable, front-end-only prototype of a record book for flower farms and traders in Bangladesh. It tracks workers and wages, harvest, stock and waste, buyers and orders, payments and dues, delivery, expenses and reports. Built to support **UN SDG 8.3** (decent work, productive activities and growth of small enterprises).
 
-By Team Brookie, BRAC University. Live demo: https://brooker.craftik.bd
+By Team Brookie, BRAC University. Live demo: https://brooker.craftik.bd (self-hosted)
 
 ## Features
 - Role views: admin, manager, staff and farmer
@@ -10,6 +10,9 @@ By Team Brookie, BRAC University. Live demo: https://brooker.craftik.bd
 - English and Bangla, light and dark mode, phone-first layout with a bottom bar, command search (Ctrl/Cmd+K)
 - Undo toasts, form validation and gentle motion that respects Reduce Motion
 - No backend: sample data is generated in the browser and saved in `localStorage`
+
+## Self-hosted
+The live demo is self-hosted: it runs from this repo in a Docker container (nginx serving the static `site/` folder) on our own server, with no third-party hosting platform or cloud backend.
 
 ## Run it
 ```bash
