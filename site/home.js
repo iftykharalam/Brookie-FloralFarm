@@ -2,7 +2,7 @@
 (function () {
   BrookieTheme.mount(document.getElementById('tc'));
   BrookieI18n.init(document.body);
-  BrookieFX.reveal('.sec-h,.sdg-g>*,.nums>*,.nums-cta,.rm,.close .wrap>*');
+  BrookieFX.reveal('.imp-r,.imp-f,.sec-h,.sdg-g>*,.nums>*,.nums-cta,.rm,.close .wrap>*');
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer:fine)').matches;
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };

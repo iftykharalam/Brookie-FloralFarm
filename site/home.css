@@ -198,3 +198,16 @@ footer.ft{padding:clamp(80px,9vw,140px) 0 40px;text-align:left;color:var(--mut);
 .rm-art{width:128px;height:128px}.road2::before,.road2::after{top:64px}
 .rm-art .lily,.rm-art .fl{width:108px;height:108px}.rm-art .bud{width:84px;height:116px}
 @media(max-width:900px){.road2{gap:clamp(44px,10vw,64px)}.road2::before,.road2::after{left:34px;top:34px;bottom:34px}.rm{grid-template-columns:68px 1fr;column-gap:22px}.rm-art{width:68px;height:68px}.rm-art .lily,.rm-art .fl{width:56px;height:56px}.rm-art .bud{width:42px;height:64px}}
+/* SDG impact: problem, solution, target */
+.sec-h .sub{margin:28px 0 0;max-width:620px}
+.imp{max-width:1100px}
+.imp-h,.imp-r{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.15fr) 170px;gap:clamp(16px,3vw,40px);align-items:baseline}
+.imp-h{padding:0 0 18px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mut,#9a8a93);grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 170px;padding-left:calc(44px + clamp(16px,3vw,40px))}
+.imp-r{padding:clamp(26px,3vw,42px) 0;border-top:1px solid var(--g-bd,var(--line))}
+.imp-n{font-size:13px;font-weight:700;color:var(--ac);letter-spacing:.1em}
+.imp-p{margin:0;font-size:clamp(17px,1.5vw,21px);color:var(--mut,#9a8a93);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--d1) 55%,transparent)}
+.imp-s{margin:0;font-size:clamp(20px,1.9vw,28px);line-height:1.25;letter-spacing:-.02em;font-weight:600;color:var(--ink)}
+.imp-t{justify-self:start;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--d1) 14%,transparent);border:1px solid color-mix(in srgb,var(--d1) 30%,transparent);white-space:nowrap}
+.imp-f{margin:clamp(48px,6vw,90px) 0 22px;font-size:clamp(20px,2vw,28px);font-weight:600;color:var(--ink)}
+:lang(bn) .imp-h,:lang(bn) .imp-n,:lang(bn) .imp-t{letter-spacing:0}
+@media(max-width:900px){.imp-h{display:none}.imp-r{grid-template-columns:34px minmax(0,1fr);row-gap:10px}.imp-p,.imp-s,.imp-t{grid-column:2}.imp-t{margin-top:4px}}
