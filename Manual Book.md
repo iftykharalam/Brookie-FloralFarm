@@ -347,7 +347,7 @@ Every change, with the time and the role that made it, for example *Checked in R
 
 ## 17. Settings: language, theme and data
 
-- **Language:** tap **বাংলা** or **English** in the top bar. Flower names, menus and buttons all change. Numbers keep the digits 0–9.
+- **Language:** tap **বাংলা** or **English** in the top bar. Flower names, menus and buttons all change. Numbers change to Bangla digits (১, ২, ৩). IDs printed on cards, such as E101 and ORD-1058, stay as they are.
 - **Light and dark mode:** tap the sun or moon button. **Auto** follows your phone's setting.
 - **Reduce Motion:** if your phone has Reduce Motion turned on, BloomTracker turns off its animations.
 - **Reset demo data:** at the bottom of the menu. This deletes everything you entered and brings back the original sample data. It cannot be undone.
