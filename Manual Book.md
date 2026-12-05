@@ -59,7 +59,7 @@ Once added, BloomTracker opens like an app, and its screens still open when the 
 |---|---|---|
 | **Menu** | Left side on a computer. On a phone, tap the menu button at the top left. | Opens every page you are allowed to use. |
 | **Bottom bar** | Phones only, at the bottom of the screen | Quick taps to the most used pages. **More** opens the full menu. |
-| **View as** | Top of the menu | Switches the role you are working as (see [Roles](#3-roles-who-sees-what)). |
+| **View as** | Top of the menu, or the role chip under the page title on a phone | Switches the role you are working as (see [Roles](#3-roles-who-sees-what)). |
 | **Search** | Magnifier button at the top, or press **Ctrl + K** (**Cmd + K** on a Mac) or **/** | Jump to any page or start an action, such as *Record harvest* or *New order*, by typing a few letters. |
 | **বাংলা / English** | Top bar | Switches the whole app between Bangla and English. |
 | **Sun / moon button** | Top bar | Switches between light and dark mode. |
@@ -70,7 +70,7 @@ Once added, BloomTracker opens like an app, and its screens still open when the 
 
 ## 3. Roles: who sees what
 
-Choose the role under **View as** at the top of the menu. Each role sees only what it needs.
+Choose the role under **View as** at the top of the menu. On a phone, tap the small role chip under the page title (for example **Farm Manager ▾**): a sheet slides up with large buttons for every role. Each role sees only what it needs.
 
 | Page | Society Admin | Farm Manager | Staff | Farmer |
 |---|:-:|:-:|:-:|:-:|

@@ -1,5 +1,5 @@
 // Offline shell: the app keeps working with weak internet after the first visit.
-const C='brookie-v21';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['app.html','app.js?v=16','ai.js?v=2','ai.css?v=2','app.css?v=13','base.css?v=8','minimal.css?v=6','favicon.svg'])).catch(()=>{}))});
+const C='brookie-v24';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['app.html','app.js?v=17','ai.js?v=2','ai.css?v=2','app.css?v=16','base.css?v=8','minimal.css?v=6','favicon.svg'])).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||e.request.url.includes('/ai-api/'))return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});

@@ -446,6 +446,8 @@ function renderShell() {
   BrookieTheme.mount($('#tc2'), { button: false });
   const SH = { myid: 'My ID', dashboard: 'Home', workforce: 'Workforce', orders: 'Orders', payments: 'Dues', production: 'Harvest', inventory: 'Stock' };
   $('#bnav').innerHTML = allowed().filter(p => SH[p[0]]).slice(0, 4).map(p => `<a href="#${p[0]}" data-p="${p[0]}" class="${p[0] === page ? 'on' : ''}">${ic(p[2])}<span>${t(SH[p[0]])}</span></a>`).join('') + `<button type="button" data-more>${ic('menu')}<span>${t('More')}</span></button>`;
+  $('#roleB').innerHTML = `<span>${t(USER[role])}</span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  $('#roleB').setAttribute('aria-label', t('View as') + ': ' + t(USER[role]));
   $$('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   document.documentElement.lang = lang;
 }
@@ -510,6 +512,17 @@ document.addEventListener('input', e => { if (e.target.id === 'bq') { tabs.bq = 
 document.addEventListener('change', e => { if (e.target.id === 'meSel') { localStorage.setItem('brookie.me.' + role, e.target.value); render(); return; } if (e.target.id === 'role') { role = e.target.value; localStorage.setItem('brookie.role', role); render(true); } });
 BrookieTheme.mount($('#tc'), { dots: false });
 $('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; BrookieI18n.set(lang); render(true); } });
+const ROLE_INFO = { admin: ['dashboard', 'Everything, for the whole society'], manager: ['workforce', 'Daily work, sales and money'], staff: ['team', 'Attendance, day labour and harvest'], farmer: ['production', 'Harvest, stock and my ID card'], kiosk: ['kiosk', 'Wall tablet for ID card attendance'] };
+function setRole(r) { role = r; localStorage.setItem('brookie.role', role); render(true); }
+function openRoles() {
+  document.body.classList.remove('nav-open');
+  const sc = document.createElement('div'); sc.className = 'scrim role-s';
+  sc.innerHTML = `<div class="modal role-m" role="dialog" aria-modal="true" aria-label="${esc(t('View as'))}"><i class="grab"></i><h2>${t('View as')}</h2><div class="role-l">${Object.keys(USER).map(r => `<button type="button" data-role="${r}" class="${r === role ? 'on' : ''}" aria-pressed="${r === role}"><span class="ri">${ic(ROLE_INFO[r][0])}</span><span class="rt"><b>${t(USER[r])}</b><small>${t(ROLE_INFO[r][1])}</small></span>${r === role ? ic('check') : ''}</button>`).join('')}</div></div>`;
+  document.body.append(sc); if (lang === 'bn') BrookieI18n.apply(sc);
+  sc.addEventListener('click', e => { const b = e.target.closest('[data-role]'); if (b) { closeS(sc); if (b.dataset.role !== role) setRole(b.dataset.role); } else if (e.target === sc) closeS(sc); });
+  const on = $('.role-l .on', sc); on && on.focus();
+}
+$('#roleB').addEventListener('click', openRoles);
 $('#menuB').addEventListener('click', () => document.body.classList.toggle('nav-open'));
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { const top = $$('.scrim').pop(); if (top) { top.__esc ? top.__esc() : closeS(top); } else document.body.classList.remove('nav-open'); return; }
