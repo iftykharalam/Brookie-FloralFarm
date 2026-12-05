@@ -189,3 +189,5 @@ BrookieI18n.add({'Home':'হোম','Stock':'মজুত','Dues':'বাকি'
 BrookieI18n.pat([[/^Cancel (ORD-\d+)\?$/, function (_, o) { return o + ' বাতিল করবেন?'; }]]);
 
 BrookieI18n.add({'Workers, wages, harvest, stock, orders and dues. In one place.':'শ্রমিক, মজুরি, ফুল তোলা, মজুত, অর্ডার ও বাকির হিসাব। এক জায়গায়।','Records that help small farms formalize and grow.':'যে হিসাব ছোট খামারকে আনুষ্ঠানিক হতে ও বড় হতে সাহায্য করে।','At a glance':'এক নজরে','Your whole farm at a glance':'এক নজরে আপনার পুরো খামার','Demo':'ডেমো','BRAC University':'ব্র্যাক বিশ্ববিদ্যালয়','Prototype · sample data only':'প্রোটোটাইপ · শুধু নমুনা তথ্য'});
+
+BrookieI18n.add({'Try BloomTracker':'ব্লুমট্র্যাকার ব্যবহার করুন','Built by Team Brookie · BRAC University':'টিম ব্রুকি · ব্র্যাক বিশ্ববিদ্যালয়-এর তৈরি','Simple records for flower farms.':'ফুলচাষিদের জন্য সহজ হিসাব।','Explore':'ঘুরে দেখুন','Project':'প্রকল্প','Source code':'সোর্স কোড','Back to top':'উপরে যান','Sample data only':'শুধু নমুনা তথ্য','© 2026 Team Brookie · BRAC University':'© ২০২৬ টিম ব্রুকি · ব্র্যাক বিশ্ববিদ্যালয়'});

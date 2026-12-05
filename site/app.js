@@ -421,7 +421,7 @@ const ACT = {
 
 /* ---------- shell ---------- */
 function renderShell() {
-  $('#side').innerHTML = `<a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 40 40"><g fill="#f1b6c8"><ellipse cx="20" cy="10" rx="4.600" ry="7.500"/><ellipse cx="20" cy="10" rx="4.600" ry="7.500" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="4.600" ry="7.500" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="4.600" ry="7.500" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="4.600" ry="7.500" transform="rotate(288 20 20)"/></g><circle cx="20" cy="21" r="4.500" fill="#d19a2e"/></svg>Brookie</a><div class="ctl"><small>View as</small><select id="role" aria-label="View as">${Object.keys(USER).map(r => `<option value="${r}" ${r === role ? 'selected' : ''}>${USER[r]}</option>`).join('')}</select></div>` +
+  $('#side').innerHTML = `<a class="brand" href="index.html"><svg width="30" height="30" viewBox="0 0 40 40"><g fill="#f1b6c8"><ellipse cx="20" cy="10" rx="4.600" ry="7.500"/><ellipse cx="20" cy="10" rx="4.600" ry="7.500" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="4.600" ry="7.500" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="4.600" ry="7.500" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="4.600" ry="7.500" transform="rotate(288 20 20)"/></g><circle cx="20" cy="21" r="4.500" fill="#d19a2e"/></svg>BloomTracker</a><div class="ctl"><small>View as</small><select id="role" aria-label="View as">${Object.keys(USER).map(r => `<option value="${r}" ${r === role ? 'selected' : ''}>${USER[r]}</option>`).join('')}</select></div>` +
     allowed().map((p, i) => `${p[0] === 'decent' ? '<div class="sep">Impact</div>' : ''}<a class="nv ${p[0] === page ? 'on' : ''}" href="#${p[0]}" data-p="${p[0]}">${ic(p[2])}${t(p[1])}</a>`).join('') +
     `<div class="foot"><div id="tc2" style="margin:0 -12px 6px"></div>Sample data in this browser.<br><a href="#" data-act="reset" style="color:#cfe3d8">${t('Reset demo data')}</a></div>`;
   BrookieTheme.mount($('#tc2'), { button: false });
@@ -433,7 +433,7 @@ function renderShell() {
 function render(anim) {
   if (!allowed().some(p => p[0] === page)) page = allowed()[0][0];
   const p = PAGES.find(x => x[0] === page);
-  $('#title').textContent = t(p[1]); document.title = t(p[1]) + ' · Brookie';
+  $('#title').textContent = t(p[1]); document.title = t(p[1]) + ' · BloomTracker';
   const pe = $('#page'); pe.classList.toggle('enter', !!anim); pe.innerHTML = V[page]();
   renderShell(); if (lang === 'bn') BrookieI18n.apply(document.body); save();
   if (anim) BrookieFX.countAll(pe);

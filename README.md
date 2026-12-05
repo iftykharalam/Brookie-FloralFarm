@@ -1,8 +1,8 @@
-# Brookie: Floral Farm Management System
+# BloomTracker: Floral Farm Management System
 
 A clickable, front-end-only prototype of a record book for flower farms and traders in Bangladesh. It tracks workers and wages, harvest, stock and waste, buyers and orders, payments and dues, delivery, expenses and reports. Built to support **UN SDG 8.3** (decent work, productive activities and growth of small enterprises).
 
-By Team Brookie, BRAC University. Live demo: https://brooker.craftik.bd (self-hosted)
+By Team Brookie, BRAC University. This repository is named Brookie-FloralFarm. Live demo: https://brooker.craftik.bd (self-hosted)
 
 ## Features
 - Role views: admin, manager, staff and farmer

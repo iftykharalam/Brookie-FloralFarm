@@ -34,15 +34,3 @@
   var pv = document.querySelector('.pv');
   if (pv && 'IntersectionObserver' in window) new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { BrookieFX.countAll(pv); io.disconnect(); } }, { threshold: .4 }).observe(pv);
 })();
-
-/* phone frame: render the app at a true 390px phone width and scale it to fit the frame */
-(function () {
-  var f = document.querySelector('.phone iframe'); if (!f) return;
-  function fit() {
-    var ph = f.parentElement, w = ph.clientWidth - 22, h = ph.clientHeight - 22; if (w <= 0) return;
-    var k = w / 390;
-    f.style.width = '390px'; f.style.height = (h / k) + 'px'; f.style.transform = 'scale(' + k + ')'; f.style.borderRadius = (36 / k) + 'px';
-  }
-  fit(); window.addEventListener('resize', fit);
-  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(f.parentElement);
-})();
