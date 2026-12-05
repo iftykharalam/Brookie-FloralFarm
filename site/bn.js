@@ -205,3 +205,6 @@ BrookieI18n.add({'Ask BloomTracker':'AI সহকারী','Ask AI':'AI-কে 
 BrookieI18n.add({'Everything, for the whole society':'পুরো সোসাইটির সবকিছু','Daily work, sales and money':'দৈনিক কাজ, বিক্রি আর টাকা','Attendance, day labour and harvest':'হাজিরা, দিনমজুর আর ফসল','Harvest, stock and my ID card':'ফসল, মজুত আর আমার আইডি কার্ড','Wall tablet for ID card attendance':'আইডি কার্ডে হাজিরার জন্য দেয়ালের ট্যাবলেট'});
 
 BrookieI18n.add({'Check-out opens in':'চেক আউট খুলবে','Can check out now':'এখন চেক আউট করা যাবে','Too early to check out':'চেক আউটের সময় হয়নি','Late by':'দেরি','Worked':'কাজ করেছেন','This month':'এই মাসে','days':'দিন','late':'দেরি'});
+
+BrookieI18n.add({'AI snapshot':'AI স্ন্যাপশট','Suggested for you':'আপনার জন্য প্রস্তাব','Ask':'জিজ্ঞেস','Paper to records':'কাগজ থেকে রেকর্ড','Photograph a register or receipt':'খাতা বা রসিদের ছবি তুলুন','Bangla or English':'বাংলা বা ইংরেজি','AI can make mistakes. Check before you save.':'AI ভুল করতে পারে। সংরক্ষণের আগে দেখে নিন।','Show':'দেখুন','Who came late today, and is it a pattern?':'আজ কে দেরিতে এসেছে, এটা কি বারবার হচ্ছে?','Which supplies are low and how much should I order?':'কোন সরঞ্জাম কম, কতটা অর্ডার করব?'});
+BrookieI18n.add({'Ask anything':'যেকোনো কিছু জিজ্ঞেস করুন'});

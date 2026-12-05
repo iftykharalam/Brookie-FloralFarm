@@ -364,6 +364,14 @@ BloomTracker has AI help built in. It reads only a short summary of your own rec
 
 Tap **Ask AI** (the sparkle button) at the top.
 
+When the panel opens you see:
+
+- **AI snapshot:** four stat cards the AI picks from your records for your role today, for example the biggest overdue due, a flower's waste rate, a low supply or late arrivals. A coloured edge shows green (good), yellow (watch) or red (act now). Tap a card to ask the AI about it. The cards are made once a day and saved on the device, so they use only one AI use. Tap **Refresh** to make new ones. The same cards can be shown on the dashboard under **Morning briefing**.
+- **Suggested for you:** questions built from your own data on the phone, such as the flower with the most waste or the most overdue buyer. These cost nothing until you tap one.
+- **Paper to records** and **Speak** shortcuts.
+
+After each answer, the AI suggests two or three **follow-up questions** to tap, and **Copy** copies the answer.
+
 - **Ask questions** in English or Bangla, for example *"Which buyers owe the most and are overdue?"* or *"আজ কে কে দেরিতে এসেছে?"*
 - **Tell it what to record**, for example *"Record 250 gerbera, grade B, at Jashore Farm B, 6 damaged"*. A card appears. Tap **Review and save**, and the normal form opens already filled in. It works the same way for expenses, day labourers, orders, payments, and check in or out.
 - **Speak** with the microphone button instead of typing (Chrome, Edge and Safari).

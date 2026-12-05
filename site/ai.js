@@ -17,7 +17,7 @@
         return r.json().catch(function () { return { error: 'AI is not available right now.' }; }).then(function (j) {
           if (j.left) { LEFT = j.left; paintLeft(); }
           if (!r.ok || j.error) throw new Error(j.error || 'AI is not available right now.');
-          return j.data;
+          return JSON.parse(JSON.stringify(j.data).replace(/[০-৯]/g, function (c) { return c.charCodeAt(0) - 2534; }));
         });
       });
   }
@@ -117,24 +117,48 @@
   /* ---------- the assistant panel ---------- */
   var P = null, H = (function () { try { return JSON.parse(sessionStorage.getItem('bt.ai.chat')) || []; } catch (e) { return []; } })();
   var saveH = function () { try { sessionStorage.setItem('bt.ai.chat', JSON.stringify(H.slice(-30))); } catch (e) { } };
+  /* "Suggested for you": built on the device from the records, so they cost no AI uses */
   function chips() {
-    var r = A.role;
-    var q = r === 'farmer' ? ['How much rose stock is left?', 'Which flower had the most waste this month?', 'Record 300 roses, grade A, at Savar Farm A']
-      : r === 'staff' ? ['Who has not checked in today?', 'Which day labourers are unpaid?', 'Add Hasan Ali for harvesting today at ৳550']
-      : ['What should I do first today?', 'Which buyers owe the most and are overdue?', 'Which flower is most profitable this month?', 'Why is waste high, and how can we cut it?', 'Is this farm ready to ask a bank for a loan?', 'আজ কয়জন কর্মী দেরিতে এসেছে?'];
-    return q;
+    var c = ctx(), q = [], r = A.role;
+    var w = (c.wasteLast30Days || []).slice().sort(function (a, b) { return b.wastePct - a.wastePct; })[0];
+    var bn = A.lang === 'bn';
+    if (w && w.wastePct > 8) q.push({ ic: 'leaf', q: bn ? 'এই মাসে ' + t(A.F(w.flower).name) + ' ফুলে ' + w.wastePct + '% নষ্ট কেন, কীভাবে কমাব?' : 'Why is ' + A.F(w.flower).name.toLowerCase() + ' waste ' + w.wastePct + '% this month, and how can we cut it?' });
+    var late = (c.workersToday || []).filter(function (x) { return x.late; });
+    if (late.length) q.push({ ic: 'team', q: 'Who came late today, and is it a pattern?' });
+    var du = (c.dues || []).filter(function (d) { return d.overdueDays > 0; })[0];
+    if (du) q.push({ ic: 'cash', q: bn ? du.buyerName + '-এর ' + A.tk(du.due) + ' বকেয়া কীভাবে আদায় করব?' : 'How should I follow up with ' + du.buyerName + ' about ' + A.tk(du.due) + '?' });
+    var low = (c.supplies || []).filter(function (x) { return x.low; });
+    if (low.length) q.push({ ic: 'inventory', q: 'Which supplies are low and how much should I order?' });
+    if (r === 'farmer') q.push({ ic: 'production', q: 'Record 300 roses, grade A, at Savar Farm A' });
+    if (r === 'staff') q.push({ ic: 'workforce', q: 'Add Hasan Ali for harvesting today at ৳550' });
+    if (A.money()) q.push({ ic: 'trend', q: 'Which flower is most profitable this month?' }, { ic: 'decent', q: 'Is this farm ready to ask a bank for a loan?' });
+    q.push({ ic: 'dashboard', q: 'What should I do first today?' });
+    return q.slice(0, 5);
+  }
+  /* "AI snapshot": 4 stat cards picked by the AI, made once a day per role and saved on the device */
+  var SNAP = function () { return 'bt.ai.cards.' + A.TODAY + '.' + A.lang + '.' + A.role; }, snapBusy = false;
+  var forget = function (k) { try { localStorage.setItem(k, 'null'); } catch (e) { } };
+  function snapHtml() {
+    var d = LS.get(SNAP());
+    if (!d) return '<div class="snap-g">' + [0, 1, 2, 3].map(function () { return '<div class="snap sk"><i></i><i></i><i></i></div>'; }).join('') + '</div>';
+    return '<div class="snap-g">' + (d.cards || []).slice(0, 4).map(function (c) { return '<button type="button" class="snap ' + esc(c.tone || '') + '" data-q="' + esc(c.ask || c.title) + '"><small>' + esc(c.title) + '</small><b>' + esc(c.value) + '</b><span>' + esc(c.detail) + '</span><em>' + A.ic('chat') + esc(t('Ask')) + '</em></button>'; }).join('') + '</div>';
+  }
+  function loadSnap(force) {
+    if (snapBusy || (!force && LS.get(SNAP()))) return; snapBusy = true;
+    post('cards', { ctx: ctx() }).then(function (d) { LS.set(SNAP(), d); }, function (e) { LS.set(SNAP() + '.err', e.message); })
+      .then(function () { snapBusy = false; if (P && !H.length) draw(); $$('.snap-wrap').forEach(function (el) { el.innerHTML = snapHtml(); if (A.lang === 'bn') BrookieI18n.apply(el); }); });
   }
   function openPanel() {
     if (P) { P.classList.add('on'); $('textarea', P).focus(); return; }
     P = document.createElement('section'); P.className = 'aip on'; P.setAttribute('aria-label', t('Ask BloomTracker'));
     var mic = window.SpeechRecognition || window.webkitSpeechRecognition;
-    P.innerHTML = '<div class="aip-h"><span class="aip-ic">' + AIIC() + '</span><div><b>' + t('Ask BloomTracker') + '</b><small data-ai-left></small></div><span class="sp"></span><button class="tbtn" data-ai-new type="button" title="' + esc(t('New chat')) + '" aria-label="' + esc(t('New chat')) + '">' + A.ic('plus') + '</button><button class="tbtn" data-ai-x type="button" aria-label="' + esc(t('Close')) + '"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
+    P.innerHTML = '<div class="aip-h"><span class="aip-ic">' + AIIC() + '</span><div><b>' + t('Ask BloomTracker') + '</b><small><i class="live"></i>Gemini · <span data-ai-left></span></small></div><span class="sp"></span><button class="tbtn" data-ai-new type="button" title="' + esc(t('New chat')) + '" aria-label="' + esc(t('New chat')) + '">' + A.ic('plus') + '</button><button class="tbtn" data-ai-x type="button" aria-label="' + esc(t('Close')) + '"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
       '<div class="aip-b" aria-live="polite"></div>' +
       '<form class="aip-f"><button class="tbtn" type="button" data-ai-cam title="' + esc(t('Read a paper register')) + '" aria-label="' + esc(t('Read a paper register')) + '">' + A.ic('camera') + '</button>' +
       (mic ? '<button class="tbtn" type="button" data-ai-mic title="' + esc(t('Speak')) + '" aria-label="' + esc(t('Speak')) + '">' + A.ic('mic') + '</button>' : '') +
-      '<textarea rows="1" placeholder="' + esc(t('Ask, or say what to record')) + '"></textarea><button class="aip-send" type="submit" aria-label="' + esc(t('Send')) + '">' + A.ic('send') + '</button>' +
+      '<textarea rows="1" placeholder="' + esc(t('Ask anything')) + '"></textarea><button class="aip-send" type="submit" aria-label="' + esc(t('Send')) + '">' + A.ic('send') + '</button>' +
       '<input type="file" accept="image/*" capture="environment" hidden></form>' +
-      '<p class="aip-n">' + t('AI can make mistakes. Check before you save. Your farm summary is sent to Google Gemini to answer.') + '</p>';
+      '<p class="aip-n">' + t('AI can make mistakes. Check before you save.') + '</p>';
     document.body.append(P);
     draw(); paintLeft(); status();
     var ta = $('textarea', P);
@@ -145,6 +169,8 @@
       var b;
       if (e.target.closest('[data-ai-x]')) closePanel();
       else if (e.target.closest('[data-ai-new]')) { H = []; saveH(); draw(); }
+      else if (e.target.closest('[data-snap-redo]')) { forget(SNAP() + '.err'); forget(SNAP()); draw(); loadSnap(true); }
+      else if ((b = e.target.closest('[data-copy]'))) { var mm = H[+b.dataset.copy]; if (mm && navigator.clipboard) navigator.clipboard.writeText(mm.t).then(function () { A.toast('Copied'); }); }
       else if ((b = e.target.closest('[data-q]'))) { ta.value = b.dataset.q; send(); }
       else if ((b = e.target.closest('[data-run]'))) { var m = H[+b.dataset.m], a = m && m.actions && m.actions[+b.dataset.run]; if (a) runAct(a); }
       else if (e.target.closest('[data-ai-cam]')) $('input[type=file]', P).click();
@@ -161,17 +187,23 @@
   function draw() {
     var b = $('.aip-b', P);
     if (!H.length) {
-      b.innerHTML = '<div class="aip-e"><span class="aip-ic lg">' + AIIC() + '</span><h3>' + t('How can I help with the farm today?') + '</h3><p>' + t('Ask in English or Bangla. I can explain your numbers, find problems early, and fill in records for you to confirm.') + '</p><div class="aip-q">' +
-        chips().map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(t(q)) + '</button>'; }).join('') + '</div></div>';
+      var h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', err = LS.get(SNAP() + '.err');
+      b.innerHTML = '<div class="aip-e"><div class="aip-hero"><span class="orb">' + AIIC() + '</span><div><small>' + t(g) + ', ' + esc(t(A.USER[A.role])) + '</small><h3>' + t('How can I help with the farm today?') + '</h3></div></div>' +
+        '<div class="aip-sec"><span>' + A.ic('ai') + t('AI snapshot') + '</span><button type="button" class="aip-mini" data-snap-redo>' + t('Refresh') + '</button></div><div class="snap-wrap">' + (LS.get(SNAP()) || !err ? snapHtml() : '<p class="aip-err">' + esc(t(err)) + '</p>') + '</div>' +
+        '<div class="aip-sec"><span>' + A.ic('chat') + t('Suggested for you') + '</span></div><div class="aip-q">' +
+        chips().map(function (c) { return '<button type="button" data-q="' + esc(c.q) + '">' + A.ic(c.ic) + '<span>' + esc(t(c.q)) + '</span></button>'; }).join('') + '</div>' +
+        '<div class="aip-tools"><button type="button" data-ai-cam>' + A.ic('camera') + '<span><b>' + t('Paper to records') + '</b><small>' + t('Photograph a register or receipt') + '</small></span></button>' + ((window.SpeechRecognition || window.webkitSpeechRecognition) ? '<button type="button" data-ai-mic>' + A.ic('mic') + '<span><b>' + t('Speak') + '</b><small>' + t('Bangla or English') + '</small></span></button>' : '') + '</div></div>';
+      if (!LS.get(SNAP()) && !err) loadSnap();
     } else b.innerHTML = H.map(msgHtml).join('');
     if (A.lang === 'bn') BrookieI18n.apply(b);
-    b.scrollTop = b.scrollHeight;
+    b.scrollTop = H.length ? b.scrollHeight : 0;
   }
   function msgHtml(m, i) {
     if (m.r === 'user') return '<div class="msg u">' + (m.img ? '<img src="' + m.img + '" alt="">' : '') + (m.t ? '<p>' + esc(m.t) + '</p>' : '') + '</div>';
-    if (m.r === 'wait') return '<div class="msg a wait"><span class="dots"><i></i><i></i><i></i></span><small>' + esc(t(m.t || 'Thinking')) + '</small></div>';
-    if (m.r === 'err') return '<div class="msg a err"><p>' + esc(t(m.t)) + '</p></div>';
-    var h = '<div class="msg a">' + rich(m.t);
+    var tag = '<span class="msg-ai">' + AIIC() + '</span>';
+    if (m.r === 'wait') return '<div class="mrow">' + tag + '<div class="msg a wait"><span class="dots"><i></i><i></i><i></i></span><small>' + esc(t(m.t || 'Thinking')) + '</small></div></div>';
+    if (m.r === 'err') return '<div class="mrow">' + tag + '<div class="msg a err"><p>' + esc(t(m.t)) + '</p></div></div>';
+    var h = '<div class="mrow">' + tag + '<div class="msg a">' + rich(m.t);
     (m.actions || []).forEach(function (a, k) {
       if (!actAllowed(a)) return;
       h += '<div class="aact"><div><b>' + esc(a.label || a.type) + '</b><small>' + actDetail(a) + '</small></div><button class="btn btn-p btn-sm" type="button" data-m="' + i + '" data-run="' + k + '">' + t(a.type === 'go' ? 'Open' : a.type === 'checkin' ? 'Check in' : a.type === 'checkout' ? 'Check out' : 'Review and save') + '</button></div>';
@@ -182,7 +214,9 @@
         return '<label class="pr ' + (x.done ? 'done' : '') + '"><input type="checkbox" data-pk="' + k + '" ' + (x.done ? 'disabled' : 'checked') + '><span class="pt">' + esc(t(x.type)) + '</span><span class="pd">' + d.filter(function (v) { return v != null && v !== ''; }).map(esc).join(' · ') + (x.date ? ' · ' + esc(x.date) : '') + (x.note ? '<em>' + esc(x.note) + '</em>' : '') + (x.skip ? '<em class="bad">' + esc(t('Skipped')) + ': ' + esc(t(x.skip)) + '</em>' : '') + '</span>' + (x.type !== 'attendance' && !x.done ? '<button type="button" class="pe" data-m="' + i + '" data-edit="' + k + '">' + t('Edit') + '</button>' : '') + '</label>';
       }).join('') + '</div>' + (m.rows.some(function (x) { return !x.done; }) ? '<button class="btn btn-p btn-sm" type="button" data-add="' + i + '">' + t('Add selected records') + '</button>' : '');
     }
-    return h + '</div>';
+    h += '<div class="msg-t"><button type="button" data-copy="' + i + '">' + t('Copy') + '</button></div></div></div>';
+    if (i === H.length - 1 && (m.follow || []).length) h += '<div class="fups">' + m.follow.slice(0, 3).map(function (f) { return '<button type="button" data-q="' + esc(f) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
+    return h;
   }
   function push(m) { H.push(m); saveH(); draw(); return H.length - 1; }
   function send() {
@@ -190,7 +224,7 @@
     ta.value = ''; ta.style.height = 'auto'; busy = true;
     var hist = H.filter(function (m) { return m.r === 'user' || m.r === 'ai'; }).slice(-4).map(function (m) { return { r: m.r, t: m.t }; });
     push({ r: 'user', t: q }); var w = push({ r: 'wait' });
-    post('ask', { q: q, ctx: ctx(), history: hist }).then(function (d) { H[w] = { r: 'ai', t: d.answer, actions: d.actions || [] }; }, function (e) { H[w] = { r: 'err', t: e.message }; })
+    post('ask', { q: q, ctx: ctx(), history: hist }).then(function (d) { H[w] = { r: 'ai', t: d.answer, actions: d.actions || [], follow: d.followups || [] }; }, function (e) { H[w] = { r: 'err', t: e.message }; })
       .then(function () { busy = false; saveH(); draw(); });
   }
   function listen(btn) {
@@ -271,6 +305,8 @@
     if (A.role === 'kiosk') return;
     if (page === 'dashboard') {
       pe.insertAdjacentHTML('afterbegin', card('aiBrief', 'Morning briefing', 'What matters most today, from your records', '<button class="btn btn-p btn-sm" data-ai-go type="button">' + t('Get briefing') + '</button>'));
+      $('#aiBrief .ph').insertAdjacentHTML('afterend', '<div class="dash-snap"><div class="aip-sec"><span>' + A.ic('ai') + t('AI snapshot') + '</span>' + (LS.get(SNAP()) ? '' : '<button type="button" class="aip-mini" data-snap-go>' + t('Show') + '</button>') + '</div><div class="snap-wrap">' + (LS.get(SNAP()) ? snapHtml() : '') + '</div></div>');
+      $('#aiBrief').addEventListener('click', function (e) { var q = e.target.closest('.snap[data-q]'); if (q) { openPanel(); var ta = $('textarea', P); ta.value = q.dataset.q; send(); } if (e.target.closest('[data-snap-go]')) { e.target.closest('[data-snap-go]').hidden = true; $('#aiBrief .snap-wrap').innerHTML = snapHtml(); loadSnap(true); } });
       var el = $('#aiBrief'), k = dayKey('brief'), go = function (force) { $('[data-ai-go]', el).hidden = true; load(el, 'brief', { ctx: ctx() }, k, paintBrief, force); };
       if (LS.get(k)) go(false);
       el.addEventListener('click', function (e) { if (e.target.closest('[data-ai-go]')) go(false); if (e.target.closest('[data-ai-redo]')) go(true); });

@@ -72,10 +72,17 @@ const TASKS = {
     sys: j => `${BASE}
 The user's role is "${j.role}". Answer their question from the data. Use short paragraphs or "- " bullet lines, no markdown tables, no headings.
 If the user asks to record something (a harvest, an expense, a day labourer, an order, a payment, a check in or check out) or the answer clearly calls for one, add it to "actions" with the fields filled from the message and the data lists (use flower ids, buyer ids, order ids and employee ids exactly as listed). Never claim it is saved: the user confirms it.
+Also give 2 or 3 short "followups": natural next questions the user may ask (under 8 words each, same language).
 Use a "go" action with "page" (one of: dashboard, workforce, production, inventory, buyers, orders, payments, delivery, expenses, reports, decent) when opening a page helps. Fill every field you can: harvest = flower, farm, qty, grade (A, B or C), damaged; expense = cat (Seeds / bulbs, Fertilizer, Pesticide, Utilities, Labour, Packaging, Transport, Equipment, Other), desc, amount; labour = name, task (Harvesting, Bunching and packing, Weeding, Loading, Bed preparation), days, rate; order = buyer, flower, qty, price; payment = order, amount, method (Cash, Bank, bKash, Nagad); checkin/checkout = emp (employee id). If the farm is not said, leave it empty. At most 3 actions. Only suggest actions the role may use: ${j.role === 'staff' ? 'harvest, labour, checkin, checkout' : j.role === 'farmer' ? 'harvest' : 'any'}.
 ${LANG(j.lang)}`,
     user: j => [{ text: `FARM DATA (JSON):\n${JSON.stringify(j.ctx).slice(0, 24000)}\n\nRECENT CHAT:\n${(j.history || []).slice(-4).map(h => h.r + ': ' + String(h.t).slice(0, 400)).join('\n')}\n\nQUESTION: ${String(j.q || '').slice(0, 600)}` }],
-    schema: S({ answer: STR, actions: ARR(ACTION) }, ['answer']) },
+    schema: N({ answer: STR, actions: ARR(ACTION), followups: ARR(STR) }, ['answer']) },
+  cards: { units: 1, ttl: 6 * 3600e3, max: 600, models: TEXT,
+    sys: j => `${BASE}
+Make exactly 4 "AI snapshot" stat cards for the user's role (${j.role}) for today: the 4 numbers from the data that matter most right now (for example a waste rate, the biggest overdue due, late arrivals today, harvest vs plan, a low supply, a price change, sales trend). Staff and farmers must not get money cards.
+Each card: "title" (2 to 4 words), "value" (short: a number with unit, percent or ৳ amount, max 12 characters), "detail" (one short line of context with a comparison), "tone" (good, watch or act), "ask" (a short follow-up question the user can tap to ask you about it). ${LANG(j.lang)}`,
+    user: j => [{ text: `FARM DATA (JSON):\n${JSON.stringify(j.ctx).slice(0, 24000)}` }],
+    schema: S({ cards: ARR(S({ title: STR, value: STR, detail: STR, tone: { type: 'STRING', enum: ['good', 'watch', 'act'] }, ask: STR })) }) },
   brief: { units: 1, ttl: 6 * 3600e3, max: 700, models: TEXT,
     sys: j => `${BASE}\nWrite today's morning briefing for the farm manager: one headline, 3 to 5 short points about what matters most today (attendance, harvest vs plan, stock and waste, orders to dispatch, overdue dues, low supplies), and up to 3 concrete next steps. ${LANG(j.lang)}`,
     user: j => [{ text: `FARM DATA (JSON):\n${JSON.stringify(j.ctx).slice(0, 24000)}` }],
