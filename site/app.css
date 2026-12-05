@@ -296,3 +296,31 @@ html.noscroll{overflow:hidden}
 .scan-flip:disabled{opacity:.6}
 .sview video.mirror{transform:scaleX(-1)}
 .scan-flip{margin-left:auto;flex:none}
+/* ---- My ID card ---- */
+.myid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.myid-c{display:flex;flex-direction:column;align-items:center;gap:16px}
+.idc-lg{width:min(100%,320px);max-height:none}
+.idc-lg .idc-q{width:74%}
+.idc-q:empty{aspect-ratio:1;background:#fff}
+.myid-h{margin:0;text-align:center;color:var(--mut);font-size:13.5px;max-width:320px}
+.myid-st{margin:0 0 14px;font-size:16px}
+@media(max-width:900px){.myid{grid-template-columns:1fr}}
+/* ---- Attendance signage (kiosk) ---- */
+body.kiosk-on .side,body.kiosk-on .bnav,body.kiosk-on .top{visibility:hidden}
+.scan.kiosk .scan-top{padding:18px 24px;padding-top:max(18px,env(safe-area-inset-top))}
+.k-brand{display:flex;align-items:center;gap:10px}.k-brand b{font-size:18px}.k-brand span{color:#cbb8c4;font-size:14px;padding-left:10px;border-left:1px solid rgba(255,255,255,.2)}
+.k-clock{text-align:center}.k-clock b{display:block;font-size:clamp(26px,4vw,44px);font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:1}.k-clock small{color:#cbb8c4;font-size:13px}
+.k-exit{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#cbb8c4;border-radius:999px;padding:8px 14px;font:inherit;font-size:12.5px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.k-exit i{position:absolute;inset:0;width:0;background:rgba(214,51,108,.45);z-index:-1}.k-exit.on i{width:100%;transition:width 1.5s linear}
+.scan.kiosk .scan-body{padding:4px 24px 24px;gap:24px}
+.scan.kiosk .shint{font-size:clamp(15px,1.6vw,19px);color:#fff;text-align:center}
+.scan.kiosk .sframe{width:min(56%,360px)}
+.k-hello{display:flex;align-items:center;gap:18px;padding:22px;border-radius:24px;background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.45);animation:fi .25s ease}
+.k-hello[hidden]{display:none}
+.k-hello.warn{background:rgba(255,200,87,.12);border-color:rgba(255,200,87,.45)}.k-hello.bad{background:rgba(255,92,122,.12);border-color:rgba(255,92,122,.45)}
+.k-hello .sav{width:72px;height:72px;font-size:24px}
+.k-hello small{color:#cbb8c4;font-size:14px}.k-hello b{display:block;font-size:clamp(22px,2.6vw,32px);line-height:1.15}.k-hello p{margin:4px 0 0;font-size:16px;font-weight:600}
+.k-hello.ok p{color:#3ddc97}.k-hello.warn p{color:#ffc857}.k-hello.bad p{color:#ff8fa3}
+.scan.kiosk .scount b{font-size:40px}
+@media(max-width:820px){.k-brand span{display:none}.k-clock small{display:none}.scan.kiosk .scan-top{padding:12px 16px}.scan.kiosk .scan-body{padding:4px 16px 16px}.k-hello .sav{width:54px;height:54px;font-size:18px}}
+.scan .seg[hidden]{display:none}

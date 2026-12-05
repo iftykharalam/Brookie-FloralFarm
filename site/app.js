@@ -114,7 +114,9 @@ function seed() {
 let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.flowers && s.v === 3) return s; } catch (e) { } const s = seed(); s.v = 3; return s; })();
 let role = localStorage.getItem('brookie.role') || 'admin';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
-const USER = { admin: 'Society Admin', manager: 'Farm Manager', staff: 'Staff', farmer: 'Farmer' };
+const USER = { admin: 'Society Admin', manager: 'Farm Manager', staff: 'Staff', farmer: 'Farmer', kiosk: 'Attendance signage' };
+const ME = { manager: 'E101', staff: 'E108', farmer: 'E107' };
+const meId = () => { const v = localStorage.getItem('brookie.me.' + role); return S.emps.some(e => e.id === v) ? v : (S.emps.find(e => e.id === ME[role]) || S.emps[0]).id; };
 const logA = a => { S.log.unshift({ t: Date.now(), u: USER[role], a }); S.log = S.log.slice(0, 200); save(); };
 
 /* ---------- derived ---------- */
@@ -142,6 +144,8 @@ const PAGES = [
   ['workforce', 'Workforce', 'workforce', ['admin', 'manager', 'staff']],
   ['production', 'Production', 'production', ['admin', 'manager', 'staff', 'farmer']],
   ['inventory', 'Inventory', 'inventory', ['admin', 'manager', 'farmer']],
+  ['myid', 'My ID card', 'qr', ['manager', 'staff', 'farmer']],
+  ['kiosk', 'Attendance signage', 'kiosk', ['kiosk']],
   ['buyers', 'Buyers', 'buyers', ['admin', 'manager']],
   ['orders', 'Orders & Sales', 'orders', ['admin', 'manager']],
   ['payments', 'Payments & Dues', 'payments', ['admin', 'manager']],
@@ -229,6 +233,20 @@ const buyerOpts = () => S.buyers.map(b => [b.id, b.name + ' · ' + b.city]);
 
 /* ---------- pages ---------- */
 const V = {};
+V.myid = () => {
+  const id = meId(), e = S.emps.find(x => x.id === id), a = (S.att[TODAY] || {})[id];
+  const st = a ? (a.out ? `Checked out at ${a.out}` : `Checked in at ${a.in}` + (isLate(a.in) ? ' · Late' : '')) : 'Not checked in yet';
+  const days = Object.keys(S.att).sort().slice(-7).reverse();
+  const rows = days.map(d => { const x = S.att[d][id]; return `<tr><td>${dshort(d)}</td><td>${x ? x.in : '<span style="color:var(--mut)">' + t('Absent') + '</span>'}</td><td>${x && x.out ? x.out : '-'}</td><td>${x ? (isLate(x.in) ? bd(t('Late'), 'y') : bd(t('On time'), 'g')) : ''}</td></tr>`; }).join('');
+  return `<div class="myid">
+   <div class="panel myid-c"><div class="idc idc-lg"><div><div class="idc-b">BloomTracker</div><h3>${esc(e.name)}</h3><div class="role">${esc(e.role)}</div><span class="idn">${esc(e.id)}</span></div><div class="idc-q" data-qr="BT:${esc(e.id)}"></div><div class="idc-f">${t('Scan the QR code to mark attendance')}</div></div>
+    <p class="myid-h">${t('Show this code to the attendance tablet or the supervisor\'s phone. Turn your screen brightness up.')}</p>
+    <div class="row" style="gap:8px;justify-content:center"><button class="btn btn-p btn-sm" data-act="idcard" data-id="${esc(e.id)}" type="button">${t('Print my card')}</button></div></div>
+   <div class="panel"><div class="ph"><h2>${t('Today')}</h2></div><p class="myid-st"><b>${t(st)}</b></p>
+    <div class="field"><label for="meSel">${t('Demo: show the card for')}</label><select id="meSel">${S.emps.map(x => `<option value="${x.id}" ${x.id === id ? 'selected' : ''}>${esc(x.name)} · ${esc(x.role)}</option>`).join('')}</select></div>
+    <div class="ph" style="margin-top:18px"><h2>${t('My last 7 days')}</h2></div><div class="tw"><table><tr><th>${t('Date')}</th><th>${t('Check in')}</th><th>${t('Check out')}</th><th></th></tr>${rows}</table></div></div></div>`;
+};
+V.kiosk = () => `<div class="panel"><p>${t('Attendance signage is running.')}</p></div>`;
 V.dashboard = () => {
   const stk = stock(), prodT = S.prod.filter(p => p.date === TODAY), ordT = S.orders.filter(o => o.date === TODAY && live(o));
   const harv = {}; prodT.forEach(p => harv[p.flower] = (harv[p.flower] || 0) + p.qty);
@@ -425,7 +443,7 @@ function renderShell() {
     allowed().map((p, i) => `${p[0] === 'decent' ? '<div class="sep">Impact</div>' : ''}<a class="nv ${p[0] === page ? 'on' : ''}" href="#${p[0]}" data-p="${p[0]}">${ic(p[2])}${t(p[1])}</a>`).join('') +
     `<div class="foot"><div id="tc2" style="margin:0 -12px 6px"></div>Sample data in this browser.<br><a href="#" data-act="reset" style="color:#cfe3d8">${t('Reset demo data')}</a></div>`;
   BrookieTheme.mount($('#tc2'), { button: false });
-  const SH = { dashboard: 'Home', workforce: 'Workforce', orders: 'Orders', payments: 'Dues', production: 'Harvest', inventory: 'Stock' };
+  const SH = { myid: 'My ID', dashboard: 'Home', workforce: 'Workforce', orders: 'Orders', payments: 'Dues', production: 'Harvest', inventory: 'Stock' };
   $('#bnav').innerHTML = allowed().filter(p => SH[p[0]]).slice(0, 4).map(p => `<a href="#${p[0]}" data-p="${p[0]}" class="${p[0] === page ? 'on' : ''}">${ic(p[2])}<span>${t(SH[p[0]])}</span></a>`).join('') + `<button type="button" data-more>${ic('menu')}<span>${t('More')}</span></button>`;
   $$('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   document.documentElement.lang = lang;
@@ -436,6 +454,9 @@ function render(anim) {
   $('#title').textContent = t(p[1]); document.title = t(p[1]) + ' · BloomTracker';
   const pe = $('#page'); pe.classList.toggle('enter', !!anim); pe.innerHTML = V[page]();
   renderShell(); if (lang === 'bn') BrookieI18n.apply(document.body); save();
+  document.body.classList.toggle('kiosk-on', role === 'kiosk');
+  if (window.BTfillQR) BTfillQR(pe);
+  if (role === 'kiosk' && window.BTkiosk) BTkiosk();
   if (anim) BrookieFX.countAll(pe);
 }
 const UNDO = { in: 'Checked in', out: 'Checked out', paylab: 'Wage marked as paid', dispatch: 'Marked as dispatched', deliver: 'Delivery confirmed' };
@@ -484,7 +505,7 @@ function openPalette() {
 }
 window.addEventListener('hashchange', () => { page = location.hash.slice(1) || page; render(true); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); const on = $('.side a.nv.on'); on && on.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
 document.addEventListener('input', e => { if (e.target.id === 'bq') { tabs.bq = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#bq'); el.focus(); el.setSelectionRange(pos, pos); } });
-document.addEventListener('change', e => { if (e.target.id === 'role') { role = e.target.value; localStorage.setItem('brookie.role', role); render(true); } });
+document.addEventListener('change', e => { if (e.target.id === 'meSel') { localStorage.setItem('brookie.me.' + role, e.target.value); render(); return; } if (e.target.id === 'role') { role = e.target.value; localStorage.setItem('brookie.role', role); render(true); } });
 BrookieTheme.mount($('#tc'), { dots: false });
 $('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; BrookieI18n.set(lang); render(true); } });
 $('#menuB').addEventListener('click', () => document.body.classList.toggle('nav-open'));
@@ -548,16 +569,17 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
   }
 
   /* ---------- scanner ---------- */
-  function openScanner() {
+  function openScanner(opt) {
     if ($('.scan')) return 0;
-    var sc = document.createElement('div'); sc.className = 'scan';
-    sc.innerHTML = '<div class="scan-top"><button class="scan-x" data-x type="button" aria-label="' + t('Close') + '">' + X + '</button><h2>' + t('Scan attendance') + '</h2><span class="sp"></span><div class="seg"><button data-m="auto" class="on" type="button">' + t('Auto') + '</button><button data-m="in" type="button">' + t('Check in') + '</button><button data-m="out" type="button">' + t('Check out') + '</button></div><button class="scan-x scan-flip" data-flip type="button" hidden aria-label="' + t('Switch camera') + '" title="' + t('Switch camera') + '">' + FLIP + '</button></div>' +
+    var K = !!(opt && opt.kiosk);
+    var sc = document.createElement('div'); sc.className = 'scan' + (K ? ' kiosk' : '');
+    sc.innerHTML = '<div class="scan-top">' + (K ? '<div class="k-brand">' + STAR + '<b>BloomTracker</b><span>' + t('Attendance') + '</span></div><span class="sp"></span><div class="k-clock"><b></b><small></small></div><span class="sp"></span><button class="k-exit" data-hold type="button"><i></i>' + t('Hold to exit') + '</button>' : '<button class="scan-x" data-x type="button" aria-label="' + t('Close') + '">' + X + '</button><h2>' + t('Scan attendance') + '</h2><span class="sp"></span>') + '<div class="seg"' + (K ? ' hidden' : '') + '><button data-m="auto" class="on" type="button">' + t('Auto') + '</button><button data-m="in" type="button">' + t('Check in') + '</button><button data-m="out" type="button">' + t('Check out') + '</button></div><button class="scan-x scan-flip" data-flip type="button" hidden aria-label="' + t('Switch camera') + '" title="' + t('Switch camera') + '">' + FLIP + '</button></div>' +
       '<div class="scan-body"><div class="scan-l"><div class="sview"><video playsinline muted></video><div class="sframe"><i></i><i></i><i></i><i></i><u></u></div><div class="sres" hidden></div><div class="serr" hidden></div></div>' +
-      '<p class="shint">' + t('Point the camera at a worker ID card. Scanning keeps going, so scan the next card right away.') + '</p>' +
+      '<p class="shint">' + t(K ? 'Hold your ID card up to the camera.' : 'Point the camera at a worker ID card. Scanning keeps going, so scan the next card right away.') + '</p>' +
       '<button class="slink" data-sim type="button">' + t('No camera? Try a sample scan') + '</button>' +
       '<div class="sfall" hidden><div class="sman"><input type="text" placeholder="' + esc(t('Type an ID, for example E101')) + '" autocomplete="off" autocapitalize="characters"><button class="btn btn-p btn-sm" data-go type="button">' + t('Mark') + '</button></div><p class="shint" style="margin:0">' + t('Or tap a worker to simulate a scan') + '</p><div class="chips">' +
       S.emps.map(function (e) { return '<button class="schip" data-id="' + e.id + '" type="button"><span class="sav">' + initials(e.name) + '</span>' + esc(e.name) + '</button>'; }).join('') + '</div></div></div>' +
-      '<div class="scan-r"><div class="scount"><b></b><span>' + t('present today') + '</span></div><div class="sfeed"><p class="sempty">' + t('Scanned cards will show here.') + '</p></div></div></div>';
+      '<div class="scan-r">' + (K ? '<div class="k-hello" hidden></div>' : '') + '<div class="scount"><b></b><span>' + t('present today') + '</span></div><div class="sfeed"><p class="sempty">' + t('Scanned cards will show here.') + '</p></div></div></div>';
     document.body.append(sc); document.documentElement.classList.add('noscroll');
     if (lang === 'bn') BrookieI18n.apply(sc);
     var $v = $('video', sc), view = $('.sview', sc), res = $('.sres', sc), err = $('.serr', sc), feed = $('.sfeed', sc), fall = $('.sfall', sc);
@@ -580,6 +602,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
       row.innerHTML = '<span class="sav">' + (e ? initials(e.name) : '!') + '</span><div><b>' + nm + '</b><small>' + (e ? esc(t(text)) + (extra ? ' · ' + esc(t(extra)) : '') : '') + '</small></div><time>' + esc(time || nowT()) + '</time>';
       feed.prepend(row); while (feed.children.length > 40) feed.lastChild.remove();
       beep(kind); counter();
+      if (K) {
+        var hl = $('.k-hello', sc), h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+        hl.className = 'k-hello ' + kind; hl.hidden = false;
+        hl.innerHTML = e ? '<span class="sav">' + initials(e.name) + '</span><div><small>' + esc(t(text === 'Checked out' ? 'Goodbye' : g)) + '</small><b>' + nm + '</b><p>' + esc(t(text)) + (time ? ' · ' + esc(time) : '') + (extra ? ' · ' + esc(t(extra)) : '') + '</p></div>' : '<span class="sav">!</span><div><b>' + nm + '</b><p>' + esc(t('Please ask the supervisor.')) + '</p></div>';
+        clearTimeout(show.k); show.k = setTimeout(function () { hl.hidden = true; }, 5000);
+      }
     }
     function handle(code, force) {
       var now = Date.now(); if (!force && code === last.c && now - last.at < 2800) { last.at = now; return; } last = { c: code, at: now };
@@ -621,8 +649,12 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
       flipB.classList.remove('spin'); void flipB.offsetWidth; flipB.classList.add('spin');
       cam().catch(function () { facing = facing === 'user' ? 'environment' : 'user'; return cam(); }).catch(function () { }).then(function () { flipB.disabled = false; });
     }
-    function close() { run = false; clearTimeout(hideT); clearTimeout(flashT); if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); try { audio && audio.close(); } catch (e) { } sc.remove(); document.documentElement.classList.remove('noscroll'); document.removeEventListener('keydown', onKey); if (changed) render(); }
-    function onKey(e) { if (e.key === 'Escape') close(); }
+    var clk = 0;
+    if (K) { var tickC = function () { var d = new Date(); $('.k-clock b', sc).textContent = d.toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); $('.k-clock small', sc).textContent = d.toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }; tickC(); clk = setInterval(tickC, 10000);
+      var hb = $('[data-hold]', sc), ht = 0, hs = function (e) { e.preventDefault(); hb.classList.add('on'); ht = setTimeout(function () { role = 'manager'; localStorage.setItem('brookie.role', role); changed = 1; close(); }, 1500); }, he = function () { hb.classList.remove('on'); clearTimeout(ht); };
+      hb.addEventListener('pointerdown', hs); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { hb.addEventListener(n, he); }); }
+    function close() { clearInterval(clk); run = false; clearTimeout(hideT); clearTimeout(flashT); if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); try { audio && audio.close(); } catch (e) { } sc.remove(); document.documentElement.classList.remove('noscroll'); document.removeEventListener('keydown', onKey); if (changed) render(); }
+    function onKey(e) { if (e.key === 'Escape' && !K) close(); }
     document.addEventListener('keydown', onKey);
     sc.addEventListener('click', function (e) {
       var b;
@@ -637,7 +669,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     start();
     return 0;
   }
-  ACT.scan = openScanner; ACT.idcards = function () { return openCards(); }; ACT.idcard = function (id) { return openCards(id); };
+  ACT.scan = function () { return openScanner(); };
+  window.BTkiosk = function () { if (!$('.scan')) openScanner({ kiosk: 1 }); };
+  window.BTfillQR = function (root) { $$('[data-qr]', root).forEach(function (el) { qrSvg(el.dataset.qr).then(function (svg) { el.innerHTML = svg; }); }); }; ACT.idcards = function () { return openCards(); }; ACT.idcard = function (id) { return openCards(id); };
 })();
 
 render(true);

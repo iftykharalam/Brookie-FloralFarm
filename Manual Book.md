@@ -79,6 +79,9 @@ Choose the role under **View as** at the top of the menu. Each role sees only wh
 | Inventory | Yes | Yes | | Yes |
 | Buyers, Orders and Sales, Payments and Dues, Delivery, Expenses, Reports | Yes | Yes | | |
 | Decent Work (SDG 8.3), Activity log | Yes | Yes | | |
+| My ID card | | Yes | Yes | Yes |
+
+**Attendance signage** is a fifth option under **View as**. It turns the device into a wall-mounted attendance kiosk (see [section 6](#6-qr-attendance-and-id-cards)).
 
 - **Society Admin** and **Farm Manager** see everything, including money.
 - **Staff** handle attendance, day labour and harvest entries.
@@ -169,6 +172,25 @@ Workers do not need a phone. Each worker gets a printed ID card with a QR code, 
 | Green | Checked in or checked out |
 | Yellow | Already checked in or out, or not checked in yet. Nothing changed. |
 | Red | Unknown ID, or not a BloomTracker card |
+
+### My ID card (on your own phone)
+
+Farm managers, staff and farmers have a **My ID card** page in the menu (and **My ID** in the phone's bottom bar). It shows your own card and QR code, whether you have checked in today, and your last 7 days of attendance.
+
+- Show the code on your phone to the attendance tablet or the supervisor's phone. Turn the screen brightness up.
+- **Print my card** prints just your card.
+- In the demo, choose whose card to show under **Demo: show the card for**.
+
+### Attendance signage (wall-mounted tablet)
+
+Use a spare tablet or phone fixed to the wall at the farm gate.
+
+1. Open BloomTracker on the tablet and choose **View as → Attendance signage**.
+2. The screen becomes a full-screen kiosk: a large clock and date, the camera, today's count and the latest scans. The menu and other pages are hidden.
+3. Workers walk up and hold their ID card to the camera. A large greeting appears, for example *Good morning, Rahim Uddin · Checked in 06:58 · On time*. When they leave, the next scan says *Goodbye* and checks them out.
+4. To leave kiosk mode, **press and hold Hold to exit** for 1.5 seconds. The device returns to the Farm Manager view.
+
+Tips: keep the tablet plugged in, turn off auto-lock, and place it where the card can be held 15–30 cm from the camera.
 
 **No camera?** Tap **No camera? Try a sample scan**. You can then type an ID (for example `E101`) and tap **Mark**, or tap a worker's name to simulate a scan.
 
@@ -333,7 +355,7 @@ Every change, with the time and the role that made it, for example *Checked in R
 
 | Time | Who | What to do in BloomTracker |
 |---|---|---|
-| 6:45 AM | Supervisor | **Scan ID cards** as workers arrive. Late arrivals after 7:15 are marked automatically. |
+| 6:45 AM | Supervisor or wall tablet | **Scan ID cards**, or let workers scan at the **Attendance signage** tablet, as they arrive. Late arrivals after 7:15 are marked automatically. |
 | Morning | Staff | **+ Add day labourer** for any daily workers. |
 | After picking | Farmer or staff | **+ Record harvest** for each flower, grade and damaged count. |
 | Midday | Manager | Check the **Dashboard** alerts. **+ New order** for calls from buyers. |
