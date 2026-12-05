@@ -500,6 +500,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
   var PREFIX = 'BT:', loaded = {};
   var load = function (src) { return loaded[src] || (loaded[src] = new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error(src)); }; document.head.append(s); })); };
   var initials = function (n) { return String(n).split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); };
+  var FLIP = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><path d="M15.2 11.3a3.3 3.3 0 0 0-5.9-1.1M8.8 13.7a3.3 3.3 0 0 0 5.9 1.1"/><path d="M15.4 9.2v2.2h-2.2M8.6 15.8v-2.2h2.2"/></g></svg>';
   var X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var STAR = '<svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true"><g fill="#fff">' + [0, 60, 120, 180, 240, 300].map(function (a) { return '<ellipse cy="-6" rx="3" ry="6" transform="rotate(' + a + ')"/>'; }).join('') + '</g></svg>';
 
@@ -550,7 +551,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
   function openScanner() {
     if ($('.scan')) return 0;
     var sc = document.createElement('div'); sc.className = 'scan';
-    sc.innerHTML = '<div class="scan-top"><button class="scan-x" data-x type="button" aria-label="' + t('Close') + '">' + X + '</button><h2>' + t('Scan attendance') + '</h2><span class="sp"></span><div class="seg"><button data-m="auto" class="on" type="button">' + t('Auto') + '</button><button data-m="in" type="button">' + t('Check in') + '</button><button data-m="out" type="button">' + t('Check out') + '</button></div></div>' +
+    sc.innerHTML = '<div class="scan-top"><button class="scan-x" data-x type="button" aria-label="' + t('Close') + '">' + X + '</button><h2>' + t('Scan attendance') + '</h2><span class="sp"></span><div class="seg"><button data-m="auto" class="on" type="button">' + t('Auto') + '</button><button data-m="in" type="button">' + t('Check in') + '</button><button data-m="out" type="button">' + t('Check out') + '</button></div><button class="scan-x scan-flip" data-flip type="button" hidden aria-label="' + t('Switch camera') + '" title="' + t('Switch camera') + '">' + FLIP + '</button></div>' +
       '<div class="scan-body"><div class="scan-l"><div class="sview"><video playsinline muted></video><div class="sframe"><i></i><i></i><i></i><i></i><u></u></div><div class="sres" hidden></div><div class="serr" hidden></div></div>' +
       '<p class="shint">' + t('Point the camera at a worker ID card. Scanning keeps going, so scan the next card right away.') + '</p>' +
       '<button class="slink" data-sim type="button">' + t('No camera? Try a sample scan') + '</button>' +
@@ -560,6 +561,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     document.body.append(sc); document.documentElement.classList.add('noscroll');
     if (lang === 'bn') BrookieI18n.apply(sc);
     var $v = $('video', sc), view = $('.sview', sc), res = $('.sres', sc), err = $('.serr', sc), feed = $('.sfeed', sc), fall = $('.sfall', sc);
+    var facing = localStorage.getItem('bt-cam') === 'user' ? 'user' : 'environment', flipB = $('[data-flip]', sc);
     var mode = 'auto', stream = null, run = false, det = null, last = { c: '', at: 0 }, changed = 0, busy = false, tick = 0, hideT = 0, flashT = 0, audio = null;
     try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { }
     var counter = function () { $('.scount b', sc).textContent = Object.keys(S.att[TODAY] || {}).length + ' / ' + S.emps.length; }; counter();
@@ -598,12 +600,26 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     function loop() { if (!run) return; requestAnimationFrame(function (ts) { if (!run) return; if (ts - tick > 110 && !busy && $v.readyState >= 2) { tick = ts; busy = true; readFrame().then(function (c) { if (c) handle(c); }).catch(function () { }).then(function () { busy = false; }); } loop(); }); }
     function start() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showErr(window.isSecureContext ? 'No camera found on this device.' : 'The camera needs a secure (https) page.'); return; }
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
-        stream = s; $v.srcObject = s; $v.play().catch(function () { });
+      cam().then(function () {
         var ready = Promise.resolve();
         if ('BarcodeDetector' in window) ready = BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') > -1) det = new BarcodeDetector({ formats: ['qr_code'] }); }).catch(function () { });
         return ready.then(function () { return det || load('jsqr.js?v=1'); });
       }).then(function () { if (stream) { run = true; loop(); } }).catch(function (e) { showErr(e && e.name === 'NotAllowedError' ? 'Camera permission is blocked. Allow the camera in your browser settings, or use a sample scan.' : 'No camera found on this device.'); });
+    }
+    function cam() {
+      if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); stream = null;
+      return navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).then(function (s) {
+        stream = s; $v.srcObject = s; $v.play().catch(function () { });
+        var st = s.getVideoTracks()[0], fm = st && st.getSettings ? st.getSettings().facingMode : '';
+        $v.classList.toggle('mirror', (fm || facing) === 'user');
+        navigator.mediaDevices.enumerateDevices().then(function (d) { flipB.hidden = d.filter(function (x) { return x.kind === 'videoinput'; }).length < 2; }).catch(function () { });
+      });
+    }
+    function flip() {
+      if (flipB.disabled) return; flipB.disabled = true;
+      facing = facing === 'user' ? 'environment' : 'user'; try { localStorage.setItem('bt-cam', facing); } catch (e) { }
+      flipB.classList.remove('spin'); void flipB.offsetWidth; flipB.classList.add('spin');
+      cam().catch(function () { facing = facing === 'user' ? 'environment' : 'user'; return cam(); }).catch(function () { }).then(function () { flipB.disabled = false; });
     }
     function close() { run = false; clearTimeout(hideT); clearTimeout(flashT); if (stream) stream.getTracks().forEach(function (x) { x.stop(); }); try { audio && audio.close(); } catch (e) { } sc.remove(); document.documentElement.classList.remove('noscroll'); document.removeEventListener('keydown', onKey); if (changed) render(); }
     function onKey(e) { if (e.key === 'Escape') close(); }
@@ -611,6 +627,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     sc.addEventListener('click', function (e) {
       var b;
       if (e.target.closest('[data-x]')) close();
+      else if (e.target.closest('[data-flip]')) flip();
       else if ((b = e.target.closest('[data-m]'))) { mode = b.dataset.m; $$('.seg button', sc).forEach(function (x) { x.classList.toggle('on', x === b); }); }
       else if (e.target.closest('[data-sim]')) { fall.hidden = !fall.hidden; }
       else if ((b = e.target.closest('.schip'))) handle(PREFIX + b.dataset.id, true);

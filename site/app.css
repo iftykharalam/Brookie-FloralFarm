@@ -290,3 +290,9 @@ html.noscroll{overflow:hidden}
 .idc-q{background:#fff;border-radius:12px;padding:6px;width:62%;margin:0 auto}.idc-q svg{display:block;width:100%;height:auto}
 .idc-f{text-align:center;font-size:11px;color:#ffd3e3}
 @media print{body.printing>*:not(.idov){display:none!important}body.printing .idov{position:static;overflow:visible;padding:0}body.printing .idov-top{display:none}.idgrid{gap:8mm;grid-template-columns:repeat(3,54mm)}.idc{width:54mm;height:86mm;max-height:none;aspect-ratio:auto;box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* scanner: switch camera */
+.scan-flip svg{transition:transform .45s var(--spring,cubic-bezier(.34,1.56,.64,1))}
+.scan-flip.spin svg{transform:rotate(180deg)}
+.scan-flip:disabled{opacity:.6}
+.sview video.mirror{transform:scaleX(-1)}
+.scan-flip{margin-left:auto;flex:none}
