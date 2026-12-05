@@ -3,7 +3,8 @@
 (function () {
   'use strict';
   if (!window.BT) return;
-  var A = window.BT, API = 'ai-api/', USE = null, busy = false;
+  var A = window.BT, API = /\.github\.io$/.test(location.hostname) ? 'https://brooker.craftik.bd/ai-api/' : 'ai-api/', // backup copy on GitHub Pages uses the main AI server
+    USE = null, busy = false;
   /* a random id per browser, so each visitor's usage is counted on its own (cleared with site data) */
   var VID = (function () { var k = 'bt.ai.visitor', v = null; try { v = localStorage.getItem(k); if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)); localStorage.setItem(k, v); } } catch (e) { v = 'anon'; } return v; })();
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };

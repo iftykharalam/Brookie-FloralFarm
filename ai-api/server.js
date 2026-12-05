@@ -8,7 +8,7 @@ const KEY = (() => { try { return fs.readFileSync(E.GEMINI_KEY_FILE || '/run/sec
 const TEXT = (E.AI_TEXT_MODELS || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite').split(',');
 const SMART = (E.AI_SMART_MODELS || 'gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',');
 const VISION = (E.AI_VISION_MODELS || 'gemini-3.5-flash,gemini-3.5-flash-lite').split(',');
-const ORIGINS = (E.AI_ORIGINS || 'https://brooker.craftik.bd,https://brookie.craftik.bd,http://localhost:8140,http://127.0.0.1:8140').split(',');
+const ORIGINS = (E.AI_ORIGINS || 'https://brooker.craftik.bd,https://brookie.craftik.bd,https://iftykharalam.github.io,http://localhost:8140,http://127.0.0.1:8140').split(',');
 const USAGE = E.AI_USAGE_FILE || '/data/usage.json';
 process.on('uncaughtException', e => console.error(e));
 
@@ -99,7 +99,9 @@ Match flowers, farms and employees to the lists given (use their ids). Put the d
 
 /* ---------- server ---------- */
 http.createServer((req, res) => {
-  const send = (c, o) => { res.writeHead(c, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+  const from = req.headers.origin, cors = from && ORIGINS.includes(from) ? { 'access-control-allow-origin': from, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' } : {};
+  const send = (c, o) => { res.writeHead(c, { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors }); res.end(JSON.stringify(o)); };
+  if (req.method === 'OPTIONS') { res.writeHead(from && cors['access-control-allow-origin'] ? 204 : 403, cors); return res.end(); } // backup copy on GitHub Pages calls this server cross-site
   const ip = who(req);
   const path = req.url.replace(/\?.*$/, '').replace(/^\/+|\/+$/g, '');
   if (req.method === 'GET' && path === 'status') return send(200, { ok: !!KEY, usage: usage(ip) });
