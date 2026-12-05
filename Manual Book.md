@@ -1,0 +1,376 @@
+# BloomTracker Manual Book
+
+BloomTracker is a simple record book for flower farms. It keeps workers and wages, harvest, stock, buyers, orders, payments, delivery and expenses in one place, in English or Bangla, on a phone or a computer.
+
+> **Prototype note:** BloomTracker is a front-end prototype. Everything you enter is saved only in your own browser on your own device. Nothing is sent to a server, and the numbers you first see are sample data.
+
+---
+
+## Contents
+
+1. [Getting started](#1-getting-started)
+2. [Find your way around](#2-find-your-way-around)
+3. [Roles: who sees what](#3-roles-who-sees-what)
+4. [Dashboard](#4-dashboard)
+5. [Workforce](#5-workforce)
+6. [QR attendance and ID cards](#6-qr-attendance-and-id-cards)
+7. [Production](#7-production)
+8. [Inventory](#8-inventory)
+9. [Buyers](#9-buyers)
+10. [Orders and sales](#10-orders-and-sales)
+11. [Payments and dues](#11-payments-and-dues)
+12. [Delivery](#12-delivery)
+13. [Expenses](#13-expenses)
+14. [Reports](#14-reports)
+15. [Decent Work (SDG 8.3)](#15-decent-work-sdg-83)
+16. [Activity log](#16-activity-log)
+17. [Settings: language, theme and data](#17-settings-language-theme-and-data)
+18. [A typical day on the farm](#18-a-typical-day-on-the-farm)
+19. [Troubleshooting](#19-troubleshooting)
+20. [Glossary](#20-glossary)
+
+---
+
+## 1. Getting started
+
+**Open the app**
+
+1. Go to **https://brooker.craftik.bd**.
+2. Tap **Open the demo** (or **Open the dashboard**). The app opens at `/app.html`.
+
+**Add it to your phone's home screen (optional)**
+
+- **iPhone (Safari):** tap the Share button, then **Add to Home Screen**.
+- **Android (Chrome):** open the menu (three dots), then **Add to Home screen** or **Install app**.
+
+Once added, BloomTracker opens like an app, and its screens still open when the internet is weak.
+
+**What you need**
+
+- Any modern browser: Safari, Chrome, Edge or Firefox.
+- A camera only if you want to scan worker ID cards.
+
+---
+
+## 2. Find your way around
+
+| Part | Where | What it does |
+|---|---|---|
+| **Menu** | Left side on a computer. On a phone, tap the menu button at the top left. | Opens every page you are allowed to use. |
+| **Bottom bar** | Phones only, at the bottom of the screen | Quick taps to the most used pages. **More** opens the full menu. |
+| **View as** | Top of the menu | Switches the role you are working as (see [Roles](#3-roles-who-sees-what)). |
+| **Search** | Magnifier button at the top, or press **Ctrl + K** (**Cmd + K** on a Mac) or **/** | Jump to any page or start an action, such as *Record harvest* or *New order*, by typing a few letters. |
+| **বাংলা / English** | Top bar | Switches the whole app between Bangla and English. |
+| **Sun / moon button** | Top bar | Switches between light and dark mode. |
+
+**Undo:** after most changes, a small message appears at the bottom with an **Undo** button. Tap it within a few seconds to reverse the change.
+
+---
+
+## 3. Roles: who sees what
+
+Choose the role under **View as** at the top of the menu. Each role sees only what it needs.
+
+| Page | Society Admin | Farm Manager | Staff | Farmer |
+|---|:-:|:-:|:-:|:-:|
+| Dashboard | Yes | Yes | | |
+| Workforce | Yes | Yes | Attendance and day labour only | |
+| Production | Yes | Yes | Yes | Yes |
+| Inventory | Yes | Yes | | Yes |
+| Buyers, Orders and Sales, Payments and Dues, Delivery, Expenses, Reports | Yes | Yes | | |
+| Decent Work (SDG 8.3), Activity log | Yes | Yes | | |
+
+- **Society Admin** and **Farm Manager** see everything, including money.
+- **Staff** handle attendance, day labour and harvest entries.
+- **Farmers** record harvest and check stock.
+
+---
+
+## 4. Dashboard
+
+The first page for admins and managers. It shows today at a glance:
+
+- **Greeting card** with how many staff are present today (for example *7 / 8 staff present*).
+- **Quick actions:** buttons such as **+ Add expense** and **+ Record harvest**.
+- **Today's numbers:** harvested today, stock available, sold today, damaged or wasted today, day labour today, orders, sales, payments received and outstanding dues.
+- **Charts:** harvest and orders over the last 14 days, and today's planned versus actual harvest.
+- **Alerts:**
+  - **Low supply:** a farm supply is below its minimum.
+  - **Overdue payment:** a buyer has passed their due date.
+  - **Pending delivery:** an order is still waiting to go out.
+
+Use the menu to go to the page behind an alert, for example **Payments and Dues** for an overdue payment.
+
+---
+
+## 5. Workforce
+
+Workforce has four tabs. Staff see only **Attendance** and **Day labour**.
+
+### Attendance
+
+The list shows every employee for today.
+
+- Tap **Check in** when a worker arrives and **Check out** when they leave.
+- Tap **Absent** for a worker who did not come.
+- Anyone who checks in after **7:15 AM** is marked **Late**.
+- **Scan ID cards** opens the QR scanner (see [section 6](#6-qr-attendance-and-id-cards)).
+
+### Day labour
+
+For temporary and daily workers.
+
+1. Tap **+ Add day labourer**.
+2. Enter the name, date, task (for example harvesting or packing), number of days (half days are allowed) and the daily rate.
+3. Save. The entry shows as unpaid until you tap **Pay now**.
+
+### Employees
+
+The permanent staff list with ID, role, type, salary and phone.
+
+- **+ Add employee** adds a new worker. They get an ID such as `E109`.
+- **ID cards** opens printable QR ID cards for every worker.
+
+### Wages
+
+Wage records for employees and day labourers, showing what has been paid and what is still owed.
+
+---
+
+## 6. QR attendance and ID cards
+
+Workers do not need a phone. Each worker gets a printed ID card with a QR code, and one supervisor phone scans everyone.
+
+### Print the ID cards
+
+1. Go to **Workforce → Employees**.
+2. Tap **ID cards**. A card appears for every worker, with name, role, ID and QR code.
+3. Tap **Print**. Cards print at standard ID-card size, three to a row.
+4. Cut them out. Laminating them helps them last in the field.
+
+### Scan attendance
+
+1. Go to **Workforce → Attendance** and tap **Scan ID cards**.
+2. Allow camera access when the browser asks.
+3. Choose a mode at the top:
+   - **Auto:** the first scan of the day checks a worker in. A scan at least 2 minutes later checks them out, so a double scan by mistake does not check them out.
+   - **Check in:** every scan is a check-in.
+   - **Check out:** every scan is a check-out.
+4. Hold each card inside the pink frame. A beep and a green flash confirm the scan, with the worker's name and time.
+5. Scanning keeps going, so hold up the next card right away. The list under the camera shows every scan, and the counter shows how many are present.
+6. Tap **X** (or press **Esc**) to close. The attendance list updates.
+
+**Switch camera:** tap the round camera button at the top right to swap between the back and front camera. The app remembers your choice next time.
+
+**What the colours mean**
+
+| Colour | Meaning |
+|---|---|
+| Green | Checked in or checked out |
+| Yellow | Already checked in or out, or not checked in yet. Nothing changed. |
+| Red | Unknown ID, or not a BloomTracker card |
+
+**No camera?** Tap **No camera? Try a sample scan**. You can then type an ID (for example `E101`) and tap **Mark**, or tap a worker's name to simulate a scan.
+
+> The camera works only on a secure page (`https://`). The public site already is.
+
+---
+
+## 7. Production
+
+Record each day's harvest.
+
+1. Tap **+ Record harvest**.
+2. Choose the date, farm, flower, quantity (stems or bunches), grade (**A**, **B** or **C**) and how many were damaged.
+3. Save. The harvest is added to stock right away.
+
+The page also shows:
+
+- **Harvest log:** every harvest entry, newest first.
+- **Harvest by flower, last 14 days:** a chart per flower.
+- **Today, planned vs actual:** how today's harvest compares with the plan for each flower.
+
+---
+
+## 8. Inventory
+
+### Flower stock
+
+For each flower, stock is worked out automatically:
+
+**Available = harvested − damaged or wasted − sold − reserved for open orders**
+
+Stock is split by grade (A, B, C). **Stock adjustment** lets you record extra wastage (for example flowers past freshness) or a correction, with a reason.
+
+### Farm supplies
+
+Cartons, wrap, fertilizer, pesticide, rubber bands and other supplies, each with a minimum level.
+
+- Tap **Update** to change the quantity after buying or using supplies.
+- When a supply falls below its minimum, a **Low supply** alert appears on the dashboard.
+
+---
+
+## 9. Buyers
+
+The list of buyers and customers: shop or company name, city, contact person, phone and preferred flower.
+
+- **+ Add buyer** adds a new one.
+- The **Search** box filters buyers by name or city.
+- Each row shows the buyer's number of orders, total ordered and what they still owe.
+
+---
+
+## 10. Orders and sales
+
+1. Tap **+ New order**.
+2. Choose the buyer, flower, quantity, price per stem or bunch, any discount, and the requested delivery date.
+3. Save. The order starts as **Pending**, and its quantity is reserved from stock.
+
+Use the filters **All**, **Pending**, **Dispatched**, **Delivered** and **Cancelled** to narrow the list.
+
+**Order steps**
+
+| Status | What it means | Button to move on |
+|---|---|---|
+| **Pending** | Order taken, not sent yet | **Dispatch** |
+| **Dispatched** | On the way | **Mark delivered** or **Confirm delivery** |
+| **Delivered** | Received by the buyer. Counts as sold. | **Record payment** if money is still due |
+| **Cancelled** | Will not go ahead. Reserved stock returns. | — |
+
+Tap **Cancel** on an order to cancel it.
+
+---
+
+## 11. Payments and dues
+
+- **Unpaid orders:** every order with money still due, with its due date. Tap **Record payment**, enter the amount, date and method (**Cash**, **bKash**, **Nagad** or **Bank**), and save. Part payments are fine. The rest stays as due.
+- **Outstanding by buyer:** the total each buyer owes.
+- **Recent payments:** the latest money received.
+
+Orders past their due date show as **Overdue payment** alerts on the dashboard.
+
+---
+
+## 12. Delivery
+
+All orders being sent or recently delivered, with vehicle (pickup van, covered van, truck or bus parcel), destination, transport cost and loading cost. Use **Dispatch** and **Mark delivered** here as well.
+
+---
+
+## 13. Expenses
+
+1. Tap **+ Add expense**.
+2. Choose the date and category: seeds or bulbs, fertilizer, pesticide, utilities, labour, packaging, transport or equipment.
+3. Add a short description and the amount, then save.
+
+**This month by category** shows where the money went.
+
+---
+
+## 14. Reports
+
+Charts and tables for the farm's business:
+
+- Sales per day
+- Sales by flower
+- Sales by city
+- Top buyers
+
+Two buttons at the top:
+
+- **Print:** a clean, printable report (or save it as a PDF from the print window).
+- **Export CSV:** a file you can open in Excel or Google Sheets.
+
+> The operating result shown is an **estimate** (sales minus recorded expenses). It is not an audited profit.
+
+---
+
+## 15. Decent Work (SDG 8.3)
+
+This page shows how the farm's own records support **UN SDG Target 8.3**: decent jobs, productive work, and the formalization and growth of small businesses, including access to finance.
+
+**Decent work records**
+
+- **Attendance completeness:** how many expected check-in and check-out pairs were recorded in the last 30 days.
+- **Day-labour wages paid:** how many day-labour entries are paid, and how much is still owed.
+- **Workers with a written record:** employees and day labourers with role, wage and dates on record.
+
+**Enterprise growth**
+
+- **Sales:** the last 30 days compared with the 30 days before.
+- **Credit-ready records:** a five-point checklist a bank or lender would look for:
+  1. Sales records for 30 days or more
+  2. Expenses recorded by category
+  3. Buyer dues tracked
+  4. Worker attendance and wages recorded
+  5. Stock and waste recorded
+
+Tap **View business record pack** to see a summary a lender could read.
+
+> Recording workers does not by itself prove decent work. Farms must still follow lawful employment practices and pay on time.
+
+---
+
+## 16. Activity log
+
+Every change, with the time and the role that made it, for example *Checked in Rahim Uddin (ID card)* or *Payment recorded*. The latest 200 actions are kept.
+
+---
+
+## 17. Settings: language, theme and data
+
+- **Language:** tap **বাংলা** or **English** in the top bar. Flower names, menus and buttons all change. Numbers keep the digits 0–9.
+- **Light and dark mode:** tap the sun or moon button. **Auto** follows your phone's setting.
+- **Reduce Motion:** if your phone has Reduce Motion turned on, BloomTracker turns off its animations.
+- **Reset demo data:** at the bottom of the menu. This deletes everything you entered and brings back the original sample data. It cannot be undone.
+
+**Where your data lives:** only in this browser on this device. Clearing the browser's website data, or using a private window, removes it. Another phone or computer will not see your entries.
+
+---
+
+## 18. A typical day on the farm
+
+| Time | Who | What to do in BloomTracker |
+|---|---|---|
+| 6:45 AM | Supervisor | **Scan ID cards** as workers arrive. Late arrivals after 7:15 are marked automatically. |
+| Morning | Staff | **+ Add day labourer** for any daily workers. |
+| After picking | Farmer or staff | **+ Record harvest** for each flower, grade and damaged count. |
+| Midday | Manager | Check the **Dashboard** alerts. **+ New order** for calls from buyers. |
+| Afternoon | Manager | **Dispatch** orders as vehicles leave. **+ Add expense** for anything bought. |
+| Evening | Manager | **Mark delivered**, **Record payment** for money received, **Pay now** for day labour. |
+| End of day | Supervisor | Scan cards again in **Auto** mode to check everyone out. |
+| End of month | Admin | **Reports → Print** or **Export CSV**. Review **Decent Work (SDG 8.3)**. |
+
+---
+
+## 19. Troubleshooting
+
+| Problem | What to try |
+|---|---|
+| The page looks old after an update | Pull down to reload. If it still looks old, close the tab and open the site again. |
+| The camera view is black | Check that the lens is not covered and that the room has light. Tap the switch-camera button. Then check that camera access is allowed for this site in your browser settings. |
+| "Camera permission is blocked" | **iPhone:** Settings → Safari → Camera → Allow. **Android Chrome:** tap the icon to the left of the address, then Permissions → Camera → Allow. Reopen the scanner. |
+| A card will not scan | Hold it flat, fill most of the frame, and avoid glare from the lamination. Or type the ID by hand under **No camera? Try a sample scan**. |
+| My entries disappeared | Data is stored per browser and per device. A private window, clearing website data, or a different phone starts fresh. |
+| I made a mistake | Tap **Undo** on the message that appears right after the change. |
+| The menu covers the page on a phone | Tap outside the menu, on the darkened area, to close it. |
+
+---
+
+## 20. Glossary
+
+| Word | Meaning |
+|---|---|
+| **Grade A / B / C** | Flower quality. A is best. |
+| **Reserved** | Stock held for pending or dispatched orders. It is not available to sell again. |
+| **Due** | Money a buyer still owes on an order. |
+| **Overdue** | A due that has passed its due date. |
+| **Day labourer** | A temporary worker paid by the day. |
+| **Stock adjustment** | A manual correction to flower stock, such as wastage. |
+| **SDG 8.3** | UN Sustainable Development Goal Target 8.3: decent jobs and the growth of small businesses. |
+| **CSV** | A simple table file that opens in Excel or Google Sheets. |
+
+---
+
+*BloomTracker by Team Brookie, BRAC University. Questions or ideas? Open an issue on this repository.*

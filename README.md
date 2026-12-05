@@ -4,6 +4,8 @@ A clickable, front-end-only prototype of a record book for flower farms and trad
 
 By Team Brookie, BRAC University. This repository is named Brookie-FloralFarm. Live demo: https://brooker.craftik.bd (self-hosted)
 
+How to use it: see the [Manual Book](Manual%20Book.md).
+
 ## Features
 - Role views: admin, manager, staff and farmer
 - Dashboard, workforce and attendance, harvest, inventory, buyers, orders, payments and dues, delivery, expenses, reports and an activity log
