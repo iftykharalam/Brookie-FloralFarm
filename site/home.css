@@ -223,3 +223,5 @@ footer.ft{padding:clamp(80px,9vw,140px) 0 40px;text-align:left;color:var(--mut);
 /* Bangla: the line mask (.ln-o overflow:hidden) cropped tall vowel marks and descenders; give them room, offset by negative margins */
 :lang(bn) .ln-o{padding:.2em 0 .36em;margin-top:-.14em;margin-bottom:-.28em}
 :lang(bn) .ln-i{padding-bottom:.06em}
+/* Bangla statement lines: more leading and gap between lines/paragraphs */
+:lang(bn) .ln{line-height:1.42;margin-bottom:.9em}

@@ -99,7 +99,7 @@ Match flowers, farms and employees to the lists given (use their ids). Put the d
 
 /* ---------- server ---------- */
 http.createServer((req, res) => {
-  const from = req.headers.origin, cors = from && ORIGINS.includes(from) ? { 'access-control-allow-origin': from, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' } : {};
+  const from = req.headers.origin, cors = from && ORIGINS.includes(from) ? { 'access-control-allow-origin': from, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, x-visitor', 'access-control-max-age': '86400', vary: 'Origin' } : {};
   const send = (c, o) => { res.writeHead(c, { 'content-type': 'application/json', 'cache-control': 'no-store', ...cors }); res.end(JSON.stringify(o)); };
   if (req.method === 'OPTIONS') { res.writeHead(from && cors['access-control-allow-origin'] ? 204 : 403, cors); return res.end(); } // backup copy on GitHub Pages calls this server cross-site
   const ip = who(req);
