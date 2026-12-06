@@ -42,7 +42,43 @@ function seed() {
   const emps = [
     ['Rahim Uddin', 'Farm supervisor', 'Permanent', 16500], ['Salma Begum', 'Harvest team lead', 'Permanent', 12500], ['Karim Mia', 'Irrigation', 'Permanent', 11000],
     ['Nasima Akter', 'Grading and packing', 'Permanent', 11500], ['Jamal Hossain', 'Driver', 'Permanent', 13000], ['Rina Khatun', 'Harvest', 'Permanent', 10500],
-    ['Abul Kalam', 'Field worker', 'Permanent', 10000], ['Shirin Sultana', 'Sales staff', 'Permanent', 14000]
+    ['Abul Kalam', 'Field worker', 'Permanent', 10000], ['Shirin Sultana', 'Sales staff', 'Permanent', 14000],
+    ['Mahbub Alam', 'Field worker', 'Permanent', 10000],
+    ['Rafiqul Islam', 'Field worker', 'Permanent', 10137],
+    ['Monir Hossain', 'Irrigation', 'Permanent', 10274],
+    ['Kamal Uddin', 'Field worker', 'Permanent', 10411],
+    ['Sumi Akter', 'Harvest', 'Permanent', 10548],
+    ['Lipi Begum', 'Harvest', 'Permanent', 10685],
+    ['Jahangir Alam', 'Loading', 'Permanent', 10822],
+    ['Razia Sultana', 'Grading and packing', 'Permanent', 10959],
+    ['Shahin Mia', 'Driver', 'Permanent', 11096],
+    ['Nurul Amin', 'Field worker', 'Permanent', 11233],
+    ['Taslima Khatun', 'Harvest', 'Permanent', 11370],
+    ['Faruk Hossain', 'Bed preparation', 'Permanent', 11507],
+    ['Moyna Begum', 'Grading and packing', 'Permanent', 11644],
+    ['Sohel Rana', 'Loading', 'Permanent', 11781],
+    ['Jesmin Akter', 'Harvest', 'Permanent', 11918],
+    ['Babul Mia', 'Irrigation', 'Permanent', 12055],
+    ['Hena Parvin', 'Harvest', 'Permanent', 12192],
+    ['Alamgir Hossain', 'Field worker', 'Permanent', 12329],
+    ['Rokeya Begum', 'Grading and packing', 'Permanent', 12466],
+    ['Iqbal Hossain', 'Driver', 'Permanent', 10003],
+    ['Sadia Islam', 'Sales staff', 'Permanent', 10140],
+    ['Mizanur Rahman', 'Field worker', 'Permanent', 10277],
+    ['Anjuman Ara', 'Harvest', 'Permanent', 10414],
+    ['Shafiqul Islam', 'Irrigation', 'Permanent', 10551],
+    ['Parvin Akter', 'Grading and packing', 'Permanent', 10688],
+    ['Nazmul Huda', 'Loading', 'Permanent', 10825],
+    ['Dulal Mia', 'Field worker', 'Permanent', 10962],
+    ['Happy Khatun', 'Harvest', 'Permanent', 11099],
+    ['Tofazzal Hossain', 'Field worker', 'Permanent', 11236],
+    ['Rehana Begum', 'Harvest', 'Permanent', 11373],
+    ['Nubah Islam', 'Grading and packing', 'Permanent', 11510],
+    ['Rhukshath Akram Addy', 'Driver', 'Permanent', 11647],
+    ['Alizeh Nur Raisa', 'Driver', 'Permanent', 11784],
+    ['Nashta Hakim', 'Grading and packing', 'Permanent', 11921],
+    ['Dobby Tamanna', 'Grading and packing', 'Permanent', 12058],
+    ['Brishtie Hoque', 'Loading', 'Permanent', 12195]
   ].map((e, i) => ({ id: 'E' + (101 + i), name: e[0], role: e[1], type: e[2], salary: e[3], phone: '01' + ri(3, 9) + ri(10000000, 99999999) }));
   const att = {};
   for (let d = 30; d >= 0; d--) {
@@ -111,7 +147,7 @@ function seed() {
   ];
   return { flowers, farms, emps, att, labour, prod, buyers, orders, pays, expenses, supplies, plan, adj, open: {}, log: [{ t: Date.now() - 3600e3, u: 'Demo', a: 'Sample data loaded' }] };
 }
-let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.flowers && s.v === 3) return s; } catch (e) { } const s = seed(); s.v = 3; return s; })();
+let S = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.flowers && s.v === 6) return s; } catch (e) { } const s = seed(); s.v = 6; return s; })();
 let role = localStorage.getItem('brookie.role') || 'admin';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 const USER = { admin: 'Society Admin', manager: 'Farm Manager', staff: 'Staff', farmer: 'Farmer', kiosk: 'Attendance signage' };
@@ -144,8 +180,9 @@ const can = k => ({ admin: 1, manager: 1, staff: 0, farmer: 0 }[role] ? true : f
 const money = () => role === 'admin' || role === 'manager';
 const PAGES = [
   ['dashboard', 'Dashboard', 'dashboard', ['admin', 'manager']],
+  ['ai', 'Ask AI', 'ai', ['admin', 'manager', 'staff', 'farmer']],
   ['workforce', 'Workforce', 'workforce', ['admin', 'manager', 'staff']],
-  ['production', 'Production', 'production', ['admin', 'manager', 'staff', 'farmer']],
+  ['production', 'Harvest', 'production', ['admin', 'manager', 'staff', 'farmer']],
   ['inventory', 'Inventory', 'inventory', ['admin', 'manager', 'farmer']],
   ['myid', 'My ID card', 'qr', ['manager', 'staff', 'farmer']],
   ['kiosk', 'Attendance signage', 'kiosk', ['kiosk']],
@@ -238,6 +275,7 @@ const buyerOpts = () => S.buyers.map(b => [b.id, b.name + ' · ' + b.city]);
 
 /* ---------- pages ---------- */
 const V = {};
+V.ai = () => '';  // AI page content is mounted by ai.js (BTAI.decorate)
 V.myid = () => {
   const id = meId(), e = S.emps.find(x => x.id === id), a = (S.att[TODAY] || {})[id];
   const st = a ? (a.out ? `Checked out at ${a.out}` : `Checked in at ${a.in}` + (isLate(a.in) ? ' · Late' : '')) : 'Not checked in yet';
@@ -295,7 +333,7 @@ V.dashboard = () => {
 
 V.workforce = () => {
   const tab = tabs.workforce || 'att', day = S.att[TODAY] || {}, m = money();
-  const tb = `<div class="tabs">${[['att', 'Attendance'], ['lab', 'Day labour'], ['emp', 'Employees'], ['wage', 'Wages']].filter(x => m || x[0] === 'att' || x[0] === 'lab').map(x => `<button data-tab="workforce:${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>`;
+  const tb = `<div class="tabs">${[['att', 'Attendance'], ['lab', 'Day labour'], ['emp', 'Employees'], ['wage', 'Wages']].filter(x => m || x[0] === 'att' || x[0] === 'lab').map(x => `<button data-tab="workforce:${x[0]}" class="${tab === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div><input id="wq" class="pq" placeholder="${t('Search')}..." value="${esc(tabs.wq || '')}">`;
   if (tab === 'att') {
     const rows = S.emps.map(e => { const a = day[e.id]; return `<tr><td><div class="who">${av(e)}<div><b>${esc(e.name)}</b><br><small style="color:var(--mut)">${esc(e.role)}</small></div></div></td><td>${a ? a.in + (isLate(a.in) ? ' ' + bd('Late', 'y') : '') : '<span style="color:var(--mut)">Not in</span>'}</td><td>${a && a.out ? a.out : '<span style="color:var(--mut)">-</span>'}</td><td class="n">${!a ? `<button class="btn btn-p btn-sm" data-act="in" data-id="${e.id}">${t('Check in')}</button> <button class="btn btn-g btn-sm" data-act="absent" data-id="${e.id}">Absent</button>` : !a.out ? `<button class="btn btn-g btn-sm" data-act="out" data-id="${e.id}">${t('Check out')}</button>` : bd('Done')}</td></tr>`; }).join('');
     const days = Object.keys(S.att).sort().slice(-30), exp = days.length * S.emps.length, full = sum(days, d => Object.values(S.att[d]).filter(a => a.in && a.out).length);
@@ -316,7 +354,7 @@ V.production = () => {
   const rows = S.prod.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 40).map(p => `<tr><td>${dshort(p.date)}</td><td><div class="who">${fpic(p.flower)}<b>${esc(fname(p.flower))}</b></div></td><td>${esc(p.farm)}</td><td class="n">${fmt(p.qty)} ${F(p.flower).unit}</td><td>${bd('Grade ' + p.grade, p.grade === 'A' ? '' : p.grade === 'B' ? 'y' : 'k')}</td><td class="n">${fmt(p.damaged)}</td></tr>`).join('');
   const pt = S.prod.filter(p => p.date === TODAY), plan = sum(pt, p => p.plan), act = sum(pt, p => p.qty);
   const days = Array.from({ length: 14 }, (_, i) => addD(TODAY, i - 13)), st = id => F(id).unit === 'stem';
-  return `<div class="two"><div class="panel"><div class="ph"><h2>Harvest log</h2><span class="sp"></span><button class="btn btn-p btn-sm" data-act="addprod">+ Record harvest</button></div><div class="tw"><table><tr><th>${t('Date')}</th><th>${t('Flower')}</th><th>Farm</th><th class="n">Harvested</th><th>Quality</th><th class="n">Damaged</th></tr>${rows}</table></div></div>
+  return `<div class="two"><div class="panel"><div class="ph"><h2>Harvest log</h2><span class="sp"></span><input id="hq" placeholder="${t('Search')}..." value="${esc(tabs.hq || '')}" style="width:150px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:inherit;background:var(--card);color:var(--ink)"><button class="btn btn-p btn-sm" data-act="addprod">+ Record harvest</button></div><div class="tw"><table><tr><th>${t('Date')}</th><th>${t('Flower')}</th><th>Farm</th><th class="n">Harvested</th><th>Quality</th><th class="n">Damaged</th></tr>${rows}</table></div></div>
   <div><div class="panel"><div class="ph"><h2>Today, planned vs actual</h2></div><div class="ind"><div class="ring" style="--p:${Math.min(100, plan ? act / plan * 100 : 0).toFixed(0)}"><i>${plan ? Math.round(act / plan * 100) : 0}%</i></div><div><b>${fmt(act)} of ${fmt(plan)}</b><span>harvested so far, against the daily plan</span></div></div></div>
   <div class="panel"><div class="ph"><h2>Harvest by flower, last 14 days</h2></div>${hbars(S.flowers.map(f => [f.name + ' (' + f.unit + ')', sum(S.prod.filter(p => p.flower === f.id && p.date >= days[0]), p => p.qty)]).sort((a, b) => b[1] - a[1]))}</div></div></div>`;
 };
@@ -449,17 +487,29 @@ function renderShell() {
     `<div class="foot"><div id="tc2" style="margin:0 -12px 6px"></div>Sample data in this browser.<br><a href="#" data-act="reset" style="color:#cfe3d8">${t('Reset demo data')}</a></div>`;
   BrookieTheme.mount($('#tc2'), { button: false });
   const SH = { myid: 'My ID', dashboard: 'Home', workforce: 'Workforce', orders: 'Orders', payments: 'Dues', production: 'Harvest', inventory: 'Stock' };
-  $('#bnav').innerHTML = allowed().filter(p => SH[p[0]]).slice(0, 4).map(p => `<a href="#${p[0]}" data-p="${p[0]}" class="${p[0] === page ? 'on' : ''}">${ic(p[2])}<span>${t(SH[p[0]])}</span></a>`).join('') + `<button type="button" data-more>${ic('menu')}<span>${t('More')}</span></button>`;
+  const tab = (id, icon, label) => `<a href="#${id}" data-p="${id}" class="${id === page ? 'on' : ''}${id === 'ai' ? ' ai-tab' : ''}">${ic(icon)}<span>${t(label)}</span></a>`;
+  const home = allowed().filter(p => SH[p[0]]);
+  $('#bnav').innerHTML = home.slice(0, 2).map(p => tab(p[0], p[2], SH[p[0]])).join('')
+    + (role === 'kiosk' ? '' : tab('ai', 'ai', 'Ask AI'))
+    + home.slice(2, 3).map(p => tab(p[0], p[2], SH[p[0]])).join('')
+    + `<button type="button" data-more>${ic('more')}<span>${t('More')}</span></button>`;
   $('#roleB').innerHTML = `<span>${t(USER[role])}</span><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   $('#roleB').setAttribute('aria-label', t('View as') + ': ' + t(USER[role]));
   $$('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   document.documentElement.lang = lang;
+}
+const SEARCHABLE = ['myid', 'inventory', 'orders', 'payments', 'delivery', 'expenses', 'log'];
+function filterRows(q) {
+  const qq = (q || '').toLowerCase().trim();
+  $('#page').querySelectorAll('tr').forEach(tr => { if (tr.querySelector('th')) return; tr.hidden = !!qq && !tr.textContent.toLowerCase().includes(qq); });
 }
 function render(anim) {
   if (!allowed().some(p => p[0] === page)) page = allowed()[0][0];
   const p = PAGES.find(x => x[0] === page);
   $('#title').textContent = t(p[1]); document.title = t(p[1]) + ' · BloomTracker';
   const pe = $('#page'); pe.classList.toggle('enter', !!anim); pe.innerHTML = V[page]();
+  if (SEARCHABLE.includes(page)) pe.insertAdjacentHTML('afterbegin', `<input class="pq" data-pq="${page}" placeholder="${t('Search')}..." value="${esc(tabs['q_' + page] || '')}">`);
+  filterRows(page === 'workforce' ? tabs.wq : page === 'production' ? tabs.hq : SEARCHABLE.includes(page) ? tabs['q_' + page] : '');
   renderShell(); if (lang === 'bn') BrookieI18n.apply(document.body); save();
   document.body.classList.toggle('kiosk-on', role === 'kiosk');
   if (window.BTfillQR) BTfillQR(pe);
@@ -512,7 +562,7 @@ function openPalette() {
   draw(); inp.focus();
 }
 window.addEventListener('hashchange', () => { page = location.hash.slice(1) || page; render(true); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); const on = $('.side a.nv.on'); on && on.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-document.addEventListener('input', e => { if (e.target.id === 'bq') { tabs.bq = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#bq'); el.focus(); el.setSelectionRange(pos, pos); } });
+document.addEventListener('input', e => { if (e.target.dataset.pq) { tabs['q_' + e.target.dataset.pq] = e.target.value; filterRows(e.target.value); return; } if (e.target.id === 'wq' || e.target.id === 'hq') { tabs[e.target.id] = e.target.value; filterRows(e.target.value); return; } if (e.target.id === 'bq') { tabs.bq = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#bq'); el.focus(); el.setSelectionRange(pos, pos); } });
 document.addEventListener('change', e => { if (e.target.id === 'meSel') { localStorage.setItem('brookie.me.' + role, e.target.value); render(); return; } if (e.target.id === 'role') { role = e.target.value; localStorage.setItem('brookie.role', role); render(true); } });
 BrookieTheme.mount($('#tc'), { dots: false });
 $('#lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; BrookieI18n.set(lang); render(true); } });

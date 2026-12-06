@@ -142,3 +142,47 @@
 /* dashboard snapshot: space under the heading, and the error row with Retry */
 .dash-snap .aip-sec{margin-bottom:12px}
 .aip-err-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* phone: the AI tab in the bottom bar replaces the header sparkle button */
+@media(max-width:520px){.top .ai-b{display:none!important}}
+
+/* minimal AI page: text-only suggestions, no orb, more air */
+.aip-b{gap:24px}
+.aip-hero h3{font-size:20px;font-weight:600}
+.aip-sec>span{font-size:11px;letter-spacing:.08em}
+.aip-q{gap:0;border-top:1px solid var(--line)}
+.aip-q button{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 2px;box-shadow:none;transform:none!important}
+.aip-q button:hover{color:var(--rose);border-color:var(--line)}
+.aip-q button span{font-size:14px}
+
+/* AI as a page (tab), not an overlay */
+.aip.aip-page{position:relative;inset:auto;width:100%!important;height:calc(100dvh - 150px)!important;min-height:460px;max-width:none;border:0;transform:none!important;visibility:visible;background:none;box-shadow:none;margin:0 auto;padding:0}
+.aip-page .aip-h [data-ai-x]{display:none}
+.aip-page .aip-h{padding-left:0;padding-right:0;border-bottom:0}
+@media(max-width:820px){.aip.aip-page{height:calc(100dvh - 200px)!important}}
+/* bottom bar: the AI tab is highlighted in the middle */
+@media(max-width:820px){.bnav a.ai-tab{color:var(--head)}.bnav a.ai-tab::before{display:none}.bnav a.ai-tab span{font-weight:700;color:var(--head)}.bnav a.ai-tab svg{color:var(--rose)}}
+
+/* summary: headings, and a loader that shows while the answer is written */
+.ai-text h4{margin:16px 0 4px;font-size:15px;color:var(--ink)}
+.ai-load{display:flex;flex-direction:column;gap:14px;padding:6px 0 4px}
+.ai-bar{height:6px;border-radius:6px;background:var(--soft);overflow:hidden}
+.ai-bar i{display:block;height:100%;width:4%;border-radius:6px;background:linear-gradient(90deg,#ff8fb8,#d6336c);animation:aiFill 18s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes aiFill{from{width:4%}to{width:92%}}
+.ai-steps{position:relative;height:22px;color:var(--mut);font-size:13.5px}
+.ai-steps span{position:absolute;left:0;opacity:0;animation:aiStep 9s infinite}
+.ai-steps span:nth-child(2){animation-delay:3s}.ai-steps span:nth-child(3){animation-delay:6s}
+@keyframes aiStep{0%{opacity:0}6%{opacity:1}31%{opacity:1}39%{opacity:0}100%{opacity:0}}
+.ai-sk{display:flex;flex-direction:column;gap:9px}
+.ai-sk i{display:block;height:12px;border-radius:6px;width:100%;background:linear-gradient(90deg,var(--soft) 25%,color-mix(in srgb,var(--line) 60%,transparent) 50%,var(--soft) 75%);background-size:200% 100%;animation:aiShim 1.4s linear infinite}
+.ai-sk i:nth-child(2){width:92%}.ai-sk i:nth-child(3){width:60%}
+@keyframes aiShim{from{background-position:200% 0}to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.ai-bar i,.ai-steps span,.ai-sk i{animation-duration:0s!important;animation-iteration-count:1!important}}
+
+/* AI page, minimal: no second header, no snapshot here, usage under the input */
+.aip-page .aip-h{display:none}
+.aip-hi{font-size:13px;color:var(--mut)}
+.aip-e h3{font-size:22px;line-height:1.25;margin:4px 0 8px}
+.aip-top{display:flex;justify-content:flex-end}
+.aip-top button{border:0;background:none;color:var(--rose);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:2px 0}
+.aip-page .aip-n{font-size:11.5px}

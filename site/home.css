@@ -230,3 +230,5 @@ footer.ft{padding:clamp(80px,9vw,140px) 0 40px;text-align:left;color:var(--mut);
 .ln:last-child,:lang(bn) .ln:last-child{margin-bottom:0}
 .stmt{padding-bottom:clamp(60px,14vh,160px)}
 @media(prefers-reduced-motion:reduce){.ln,:lang(bn) .ln{filter:none;margin-bottom:.6em}}
+/* phone roadmap: one clean stem. Track and progress share the same 2px column; blooms sit above it so the stem only shows between them */
+@media(max-width:900px){.road2::before,.road2::after{left:33px;width:2px;margin:0;top:34px;bottom:34px}.road2::before{background:color-mix(in srgb,var(--g-bd,var(--line)) 70%,transparent)}.road2 .rm-art{position:relative;z-index:1}}

@@ -90,7 +90,7 @@
   /* ---------- text formatting ---------- */
   function rich(s) {
     var lines = esc(String(s || '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n+/), out = '', inl = false;
-    lines.forEach(function (l) { var m = l.match(/^\s*[-•*]\s+(.*)/); if (m) { if (!inl) { out += '<ul>'; inl = true; } out += '<li>' + m[1] + '</li>'; } else { if (inl) { out += '</ul>'; inl = false; } if (l.trim()) out += '<p>' + l + '</p>'; } });
+    lines.forEach(function (l) { var hd = l.match(/^\s*#{1,3}\s+(.*)/); if (hd) { if (inl) { out += '</ul>'; inl = false; } out += '<h4>' + hd[1] + '</h4>'; return; } var m = l.match(/^\s*[-•*]\s+(.*)/); if (m) { if (!inl) { out += '<ul>'; inl = true; } out += '<li>' + m[1] + '</li>'; } else { if (inl) { out += '</ul>'; inl = false; } if (l.trim()) out += '<p>' + l + '</p>'; } });
     return out + (inl ? '</ul>' : '');
   }
   var AIIC = function () { return A.ic('ai'); };
@@ -173,9 +173,11 @@
   }
   function openPanel() {
     /* on touch phones, focusing the box while the panel is still sliding in makes iOS pan/zoom the page: wait for the user to tap */
-    var touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-    if (P) { P.classList.add('on'); if (!touch) $('textarea', P).focus(); return; }
-    P = document.createElement('section'); P.className = 'aip on'; P.setAttribute('aria-label', t('Ask BloomTracker'));
+    /* AI is a tab: the panel lives inside the page, never as an overlay */
+    if (location.hash !== '#ai') { location.hash = 'ai'; return; }
+    var host = $('#page'), touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    if (P) { host.append(P); P.classList.add('on'); if (!touch) $('textarea', P).focus(); return; }
+    P = document.createElement('section'); P.className = 'aip aip-page on'; P.setAttribute('aria-label', t('Ask BloomTracker'));
     var mic = window.SpeechRecognition || window.webkitSpeechRecognition;
     P.innerHTML = '<div class="aip-h"><span class="aip-ic">' + AIIC() + '</span><div><b>' + t('Ask BloomTracker') + '</b><small><i class="live"></i>Gemini · <span data-ai-left></span></small></div><span class="sp"></span><button class="tbtn" data-ai-new type="button" title="' + esc(t('New chat')) + '" aria-label="' + esc(t('New chat')) + '">' + A.ic('plus') + '</button><button class="tbtn" data-ai-x type="button" aria-label="' + esc(t('Close')) + '"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>' +
       '<div class="aip-b" aria-live="polite"></div>' +
@@ -183,8 +185,8 @@
       (mic ? '<button class="tbtn" type="button" data-ai-mic title="' + esc(t('Speak')) + '" aria-label="' + esc(t('Speak')) + '">' + A.ic('mic') + '</button>' : '') +
       '<textarea rows="1" placeholder="' + esc(t('Ask anything')) + '"></textarea><button class="aip-send" type="submit" aria-label="' + esc(t('Send')) + '">' + A.ic('send') + '</button>' +
       '<input type="file" accept="image/*" capture="environment" hidden></form>' +
-      '<p class="aip-n">' + t('AI can make mistakes. Check before you save.') + '</p>';
-    document.body.append(P);
+      '<p class="aip-n">' + t('AI can make mistakes. Check before you save.') + ' <span data-ai-left></span></p>';
+    host.append(P);
     draw(); paintLeft(); status();
     var ta = $('textarea', P);
     ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; });
@@ -213,13 +215,9 @@
     var b = $('.aip-b', P);
     if (!H.length) {
       var h = new Date().getHours(), g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening', err = LS.get(SNAP() + '.err');
-      b.innerHTML = '<div class="aip-e"><div class="aip-hero"><span class="orb">' + AIIC() + '</span><div><small>' + t(g) + ', ' + esc(t(A.USER[A.role])) + '</small><h3>' + t('How can I help with the farm today?') + '</h3></div></div>' +
-        '<div class="aip-sec"><span>' + A.ic('ai') + t('AI snapshot') + '</span><button type="button" class="aip-mini" data-snap-redo>' + t('Refresh') + '</button></div><div class="snap-wrap">' + (LS.get(SNAP()) || !err ? snapHtml() : '<p class="aip-err">' + esc(t(err)) + '</p>') + '</div>' +
-        '<div class="aip-sec"><span>' + A.ic('chat') + t('Suggested for you') + '</span></div><div class="aip-q">' +
-        chips().map(function (c) { return '<button type="button" data-q="' + esc(c.q) + '">' + A.ic(c.ic) + '<span>' + esc(t(c.q)) + '</span></button>'; }).join('') + '</div>' +
-        '<div class="aip-tools"><button type="button" data-ai-cam>' + A.ic('camera') + '<span><b>' + t('Paper to records') + '</b><small>' + t('Photograph a register or receipt') + '</small></span></button>' + ((window.SpeechRecognition || window.webkitSpeechRecognition) ? '<button type="button" data-ai-mic>' + A.ic('mic') + '<span><b>' + t('Speak') + '</b><small>' + t('Bangla or English') + '</small></span></button>' : '') + '</div></div>';
-      if (!LS.get(SNAP()) && !err) loadSnap();
-    } else b.innerHTML = H.map(msgHtml).join('');
+      b.innerHTML = '<div class="aip-e"><small class="aip-hi">' + t(g) + ', ' + esc(t(A.USER[A.role])) + '</small><h3>' + t('How can I help with the farm today?') + '</h3>' +
+        '<div class="aip-q">' + chips().slice(0, 3).map(function (c) { return '<button type="button" data-q="' + esc(c.q) + '"><span>' + esc(t(c.q)) + '</span></button>'; }).join('') + '</div></div>';
+    } else b.innerHTML = '<div class="aip-top"><button type="button" data-ai-new>' + t('New chat') + '</button></div>' + H.map(msgHtml).join('');
     if (A.lang === 'bn') BrookieI18n.apply(b);
     b.scrollTop = H.length ? b.scrollHeight : 0;
   }
@@ -316,18 +314,35 @@
   function paintIns(out, d) {
     out.innerHTML = '<div class="ai-ins">' + (d.insights || []).map(function (x) { return '<div class="ins"><span class="bd ' + ({ waste: 'r', price: 'b', plan: 'p', buyers: 'y', costs: 'k', workers: '' }[x.kind] || 'k') + '">' + esc(t(KIND[x.kind] || x.kind)) + '</span><b>' + esc(x.title) + '</b><p>' + esc(x.detail) + '</p>' + (x.tip ? '<p class="tip">' + esc(x.tip) + '</p>' : '') + '</div>'; }).join('') + '</div><button class="ai-re" data-ai-redo type="button">' + t('Refresh') + '</button>';
   }
-  function textModal(title, text, extra) {
-    var sc = document.createElement('div'); sc.className = 'scrim';
-    sc.innerHTML = '<div class="modal ai-modal" role="dialog" aria-modal="true"><h2>' + esc(title) + '</h2><div class="ai-text">' + rich(text) + '</div><div class="acts">' + (extra || '') + '<button class="btn btn-g" data-copy type="button">' + t('Copy') + '</button><button class="btn btn-p" data-x type="button">' + t('Done') + '</button></div></div>';
-    document.body.append(sc); if (A.lang === 'bn') BrookieI18n.apply(sc);
+  function modalHtml(title, body, extra, hasCopy) {
+    return '<div class="modal ai-modal" role="dialog" aria-modal="true"><h2>' + esc(title) + '</h2><div class="ai-text">' + body + '</div><div class="acts">' + (extra || '') + (hasCopy ? '<button class="btn btn-g" data-copy type="button">' + t('Copy') + '</button>' : '') + '<button class="btn btn-p" data-x type="button">' + t('Done') + '</button></div></div>';
+  }
+  function bindModal(sc) {
     sc.addEventListener('click', function (e) {
       if (e.target === sc || e.target.closest('[data-x]')) sc.remove();
-      else if (e.target.closest('[data-copy]')) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { A.toast('Copied'); }, function () { A.toast('Select the text to copy it'); }); }
-      else if (e.target.closest('[data-print]')) { var w = window.open('', '_blank'); if (w) { w.document.write('<title>' + esc(title) + '</title><body style="font:15px/1.6 system-ui;max-width:720px;margin:40px auto;padding:0 20px"><h1 style="font-size:22px">' + esc(title) + '</h1>' + rich(text) + '</body>'); w.document.close(); w.print(); } }
+      else if (e.target.closest('[data-copy]')) { var tx = sc.__text; (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { A.toast('Copied'); }, function () { A.toast('Select the text to copy it'); }); }
+      else if (e.target.closest('[data-print]')) { var w = window.open('', '_blank'); if (w) { w.document.write('<title>' + esc(sc.__title) + '</title><body style="font:15px/1.6 system-ui;max-width:720px;margin:40px auto;padding:0 20px"><h1 style="font-size:22px">' + esc(sc.__title) + '</h1>' + rich(sc.__text) + '</body>'); w.document.close(); w.print(); } }
     });
+  }
+  /* fills a modal with the finished text (used directly, or after a loader) */
+  function showText(sc, title, text, extra) {
+    sc.__title = title; sc.__text = text;
+    sc.innerHTML = modalHtml(title, rich(text), extra, true);
+    if (A.lang === 'bn') BrookieI18n.apply(sc);
+  }
+  function textModal(title, text, extra) {
+    var sc = document.createElement('div'); sc.className = 'scrim'; bindModal(sc); showText(sc, title, text, extra); document.body.append(sc); return sc;
+  }
+  /* opens at once with a progress loader; call showText() on the returned element when the answer arrives */
+  function busyModal(title) {
+    var sc = document.createElement('div'); sc.className = 'scrim'; bindModal(sc); sc.__title = title; sc.__text = '';
+    sc.innerHTML = modalHtml(title, '<div class="ai-load" role="status" aria-live="polite"><div class="ai-bar"><i></i></div><div class="ai-steps"><span>' + t('Reading your records') + '</span><span>' + t('Checking harvest, stock and dues') + '</span><span>' + t('Writing the summary') + '</span></div><div class="ai-sk"><i></i><i></i><i></i></div></div>', '', false);
+    if (A.lang === 'bn') BrookieI18n.apply(sc);
+    document.body.append(sc); return sc;
   }
   function decorate(page, pe) {
     if (A.role === 'kiosk') return;
+    if (page === 'ai') { openPanel(); return; }
     if (page === 'dashboard') {
       pe.insertAdjacentHTML('afterbegin', card('aiBrief', 'Morning briefing', 'What matters most today, from your records', '<button class="btn btn-p btn-sm" data-ai-go type="button">' + t('Get briefing') + '</button>'));
       $('#aiBrief .ph').insertAdjacentHTML('afterend', '<div class="dash-snap"><div class="aip-sec"><span>' + A.ic('ai') + t('AI snapshot') + '</span>' + '</div><div class="snap-wrap">' + snapHtml() + '</div></div>');
@@ -365,7 +380,8 @@
       var el4 = $('#aiLend');
       el4.addEventListener('click', function (e) {
         var b = e.target.closest('[data-ai-go]'); if (!b) return; b.disabled = true;
-        post('write', { kind: 'lender', ctx: ctx() }).then(function (d) { textModal(d.title || t('Lender summary'), d.text, '<button class="btn btn-g" data-print type="button">' + t('Print') + '</button>'); }, function (e) { A.toast(e.message); }).then(function () { b.disabled = false; });
+        var sc = busyModal(t('Lender summary'));
+        post('write', { kind: 'lender', ctx: ctx() }).then(function (d) { showText(sc, d.title || t('Lender summary'), d.text, '<button class="btn btn-g" data-print type="button">' + t('Print') + '</button>'); }, function (e) { sc.remove(); A.toast(e.message); }).then(function () { b.disabled = false; });
       });
     }
     paintLeft();
@@ -373,7 +389,7 @@
 
   /* ---------- mount ---------- */
   var top = $('.top [data-pal]');
-  if (top) { var b = document.createElement('button'); b.className = 'tbtn ai-b'; b.type = 'button'; b.title = t('Ask BloomTracker'); b.setAttribute('aria-label', t('Ask BloomTracker')); b.innerHTML = A.ic('ai') + '<span>' + t('Ask AI') + '</span>'; b.addEventListener('click', function () { P && P.classList.contains('on') ? closePanel() : openPanel(); }); top.parentNode.insertBefore(b, top); }
+  if (top) { var b = document.createElement('button'); b.className = 'tbtn ai-b'; b.type = 'button'; b.title = t('Ask BloomTracker'); b.setAttribute('aria-label', t('Ask BloomTracker')); b.innerHTML = A.ic('ai') + '<span>' + t('Ask AI') + '</span>'; b.addEventListener('click', function () { openPanel(); }); top.parentNode.insertBefore(b, top); }
   window.BTAI = { decorate: decorate, open: openPanel };
   A.render();
 })();

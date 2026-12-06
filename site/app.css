@@ -389,3 +389,9 @@ body.kiosk-on .side,body.kiosk-on .bnav,body.kiosk-on .top{visibility:hidden}
 
 /* flower photos in tables */
 .fpic{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none;box-shadow:0 0 0 1px var(--line)}
+
+/* phone tables: keep columns readable and scroll sideways instead of squeezing (fixes name/farm overlap and cut-off columns) */
+@media(max-width:820px){.tw table{min-width:600px}.tw .who{min-width:0}.tw .who b{min-width:0}.tw table td:nth-child(2){min-width:150px}}
+
+/* in-page search on workforce */
+.pq{display:block;width:100%;max-width:340px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;background:var(--card);color:var(--ink)}
